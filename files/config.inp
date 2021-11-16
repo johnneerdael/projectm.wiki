@@ -1,0 +1,16 @@
+Aspect Correction = 1
+FPS = 60
+Hard Cut Sensitivity = 1
+Menu Font = /PATH/TO/PROJECTM/fonts/VeraMono.ttf
+Mesh X = 192
+Mesh Y = 144
+Preset Duration = 60
+Preset Path = /PATH/TO/PROJECTM/presets
+Shuffle Enabled = 0
+Smooth Preset Duration = 40
+Smooth Transition Duration = 3
+Soft Cut Ratings Enabled = 0
+Texture Size = 1024
+Title Font = /PATH/TO/PROJECTM/fonts/Vera.ttf
+Window Height = 800
+Window Width = 800

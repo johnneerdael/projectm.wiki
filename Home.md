@@ -1,8 +1,35 @@
-Welcome to the projectm wiki!
+[![Build Status](https://travis-ci.org/projectM-visualizer/projectm.svg?branch=master)](https://travis-ci.org/projectM-visualizer/projectm)
+
+![Logo](https://github.com/projectM-visualizer/projectm/raw/master/web/logo.png)
+
+## projectM Wiki
+
+Welcome to the projectM documentation Wiki!
+
+Here you'll find important resources about both using and developing for and with projectM.
+
+The Wiki is organized into three main sections:
+
+- For projectM users, anyone using the official projectM applications released on different platforms.
+- For developers using/integrating projectM in their applications.
+- For developers interested in supporting projectM's core development.
+
+## projectM user manuals
+
+If you're using one of the "official" projectM applications maintained by this project, you can find documentation for
+those applications on the following pages. If you're unsure whether your application is actually affiliated with us,
+please check the [applications list](projectm-applications) first. Only those listed as "provided by the projectM
+team" are covered here and can be supported by the maintainers. For all other applications, please refer to their
+respective project pages or contact their authors directly for support inquiries.
+
+- [Standalone and Steam applications](user-manual-standalone)
+- [EyeTune (Windows Store)](user-manual-eyetune)
+- [Music.app Plug-In](user-manual-musicapp)
 
 Quick access to the hotkeys:
 
 # Keyboard Controls:
+
 * Up: Increase beat sensitivity (max 5)
 * Down: Decrease beat sensitivity (min 0)
 * Y: Toggle shuffle enabled
@@ -22,6 +49,7 @@ Quick access to the hotkeys:
 * F5: Show FPS (if supported)
 
 #### Only ProjectM SDL:
+
 * Cmd/Ctrl-Q: *q*uit
 * Cmd/Ctrl-I: select next audio *i*nput device
 * Cmd/Ctrl-S: *s*tretch monitors
