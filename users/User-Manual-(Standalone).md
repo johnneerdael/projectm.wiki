@@ -77,6 +77,64 @@ mkdir ~/.projectM
 
 If the configuration file is not already there, you can download and copy [this template](/files/config.inp) into it.
 
+## Hotkey reference
+
+On macOS, use the `⌘` (command) key instead of the control key.
+
+Please note that some older releases of projectM did not display any on-screen menu or messages. In this case, some
+shortcuts will either not work at all or display no feedback.
+
+### Application
+
+* `Ctrl-F`: Toggle full screen mode. Might need to be pressed twice if the window was set to fullscreen using OS
+  shortcuts/buttons.
+* `Ctrl-I`: Select next audio input device.
+* `Ctrl-M`: Move window to next monitor. Does not work on all operating systems.
+* `Ctrl-Q`: Quits the application.
+* `Ctrl-S`: Stretch window over all monitors.
+* `Up`: Increase beat sensitivity by 0.01 (max 5)
+* `Down`: Decrease beat sensitivity by 0.01 (min 0)
+
+### Information
+
+* `F1` or `H`: Show a help screen with the most important hotkeys.
+* `F3`: Show preset name
+* `F4`: Show rendering statistics and beat detection values.
+* `F5`: Show FPS.
+
+### Preset switching
+
+* `L` or `Space`: Toggle locking the current preset.
+* `N`: Next preset (hard transition).
+* `P`: Previous preset (hard transition).
+* `R`: Jump to random preset.
+* `Y`: Toggle preset shuffle.
+* `Shift-N`: Next preset (soft transition).
+* `Shift-P`: Previous preset (soft transition).
+* `Mouse Scroll Down`: Next preset (hard transition).
+* `Mouse Scroll Up`: Previous preset (hard transition).
+
+### Preset search and navigation
+
+Except `M` and `Return`, the following hotkeys are only valid if search mode is enabled or the preset navigation is
+displayed.
+
+* `M`: Open preset navigation menu.
+* `Return`: Enter/leave text search mode.
+* `Escape`: Leave search mode or preset navigation menu.
+* `Up`: Select previous preset in the list.
+* `Down`: Select next preset in the list.
+* `PageUp`: Jump up half a page in the list.
+* `PageDown`: Jump down half a page in the list.
+* `Home`: Jump to the beginning of the list.
+* `End`: Jump to the end of the list.
+
+### Qt UI only
+
+* `Mouse Right`: Toggle application UI visibility (menu and playlist).
+* `+`: Increase preset rating by 1.
+* `-`: Decrease preset rating by 1.
+
 ### Configuration reference
 
 The configuration file uses a very simple "Name = Value" syntax. Most parameter names contain spaces, so this is the
@@ -107,9 +165,11 @@ circles or squares not being squished in one direction.
 
 #### Beat Sensitivity
 
-**Value:** Any decimal number >= 0.0  
+**Value:** Any decimal number >= 0.0 and <= 5.0
 **Default:** 1.0  
 **Example:** `Beat Sensitivity = 0.8`
+
+Set the beat sensitivity threshold, used by most presets to perform on-beat actions like pulsing or changing rotation.
 
 #### Easter Egg Parameter
 
@@ -298,3 +358,59 @@ Initial height of the projectM window, including title bar and borders.
 **Example:** `Window Width = 1920`
 
 Initial width of the projectM window, including borders.
+
+## Troubleshooting
+
+Below are some frequent issues with projectM you may encounter and possible fixes.
+
+If these do not answer or solve your specific problem, you will almost always find help on
+our [Discord server](https://discord.gg/tpEuywB). If you think your issue is an actual bug in projectM, feel free
+to [open a bug ticket](https://github.com/projectM-visualizer/projectm/issues/new?assignees=&labels=&template=bug_report.md&title=)
+on GitHub.
+
+### The framerate is very low
+
+The reason can be either your hardware being too slow or other, system and configuration related values are off:
+
+- Check if 3D hardware acceleration is enabled, e.g. you are using vendor drivers on Linux and not running projectM in a
+  VM.
+- Check if your `Mesh X` and/or `Mesh Y` configuration settings aren't too high (above 200) or too low (below 5).
+  Using `Mesh X = 64` and `Mesh Y = 32` is a safe value.
+- Check if something else is heavily using your CPU or GPU.
+
+### projectM does not start from within an RDP session
+
+This is a known limitation with the Remote Desktop Service on Windows. It can run DirectX-based applications just fine,
+but only reports OpenGL 1.1 compatibility to 3D applications using this API. which projectM does. This OpenGL version
+does not even support shaders and thus is not sufficient to run projectM.
+
+Either run projectM locally or use a third-party remote desktop client like NoMachine.
+
+### There are occasional framerate hitches/drops
+
+Earlier projectM versions (up to all 3.x releases) had several performance issues that could lead to framerate drops on
+some systems. First try to update to a 4.x release.
+
+In addition to that, mostly users running projectM on AMD Ryzen CPUs experience these drops. This is a known issue with
+the CPU, but there is no definitive fix to that for now. Other OpenGL-driven games or applications might also be
+affected.
+
+### projectM takes a very long to start
+
+projectM scans for presets and textures on startup, so if you have a slow hard disk, load the files from a network share
+or have a *huge* preset collection and/or a large number of images in the preset dir, this will heavily increase
+projectM startup time. Here are a few suggestions to fix the issue:
+
+- Reduce the number of presets in your preset dir.
+- Look in your preset dir if it contains thumbnail images for each preset - some collections include them in the
+  archive. Delete all unnecessary image files.
+- Check if there are some huge images/textures in your preset dir and remove them or replace them with smaller versions.
+  These will take time to load and consume a lot of RAM.
+
+### projectM only displays the "M" logo preset after startup
+
+If projectM only displays the idle preset, and you cannot switch to any other preset, check if
+your [`Preset Path` configuration setting](#preset-path) is set to the correct directory.
+
+If projectM switches to other presets after a short time, this is normal behaviour. There is currently no option to skip
+the logo being shown as the initial preset.
