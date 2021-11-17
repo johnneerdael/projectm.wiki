@@ -18,13 +18,13 @@ The Wiki is organized into three main sections:
 
 If you're using one of the "official" projectM applications maintained by this project, you can find documentation for
 those applications on the following pages. If you're unsure whether your application is actually affiliated with us,
-please check the [applications list](projectm-applications) first. Only those listed as "provided by the projectM
+please check the [applications list](projectM-Applications) first. Only those listed as "provided by the projectM
 team" are covered here and can be supported by the maintainers. For all other applications, please refer to their
 respective project pages or contact their authors directly for support inquiries.
 
-- [Standalone and Steam applications](user-manual-standalone)
-- [EyeTune (Windows Store)](user-manual-eyetune)
-- [Music.app Plug-In](user-manual-musicapp)
+- [Standalone and Steam applications](User-Manual-(Standalone))
+- [EyeTune (Windows Store)](User-Manual-(EyeTune))
+- [Music.app Plug-In](User-Manual-(Music.app-PlugIn))
 
 Quick access to the hotkeys:
 
