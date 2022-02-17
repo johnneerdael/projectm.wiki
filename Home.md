@@ -16,15 +16,18 @@ The Wiki is organized into three main sections:
 
 ## projectM user manuals
 
-If you're using one of the "official" projectM applications maintained by this project, you can find documentation for
-those applications on the following pages. If you're unsure whether your application is actually affiliated with us,
-please check the [applications list](projectM-Applications) first. Only those listed as "provided by the projectM team"
-are covered here and can be supported by the maintainers. For all other applications, please refer to their respective
-project pages or contact their authors directly for support inquiries.
+If you're looking for manuals and information on one of the "official" projectM applications maintained by this project,
+you can find documentation for those applications in their respective repository wikis:
 
-- [Standalone and Steam applications](User-Manual-(Standalone))
-- [EyeTune (Windows Store)](User-Manual-(EyeTune))
-- [Music.app Plug-In](User-Manual-(Music.app-PlugIn))
+- [SDL-based standalone and Steam applications](https://github.com/projectM-visualizer/frontend-sdl2/wiki)
+- [Qt-based standalone UI](https://github.com/projectM-visualizer/frontend-qt/wiki)
+- [EyeTune (Windows Store)](https://github.com/projectM-visualizer/frontend-uwp/wiki)
+- [Apple Music.app plug-in](https://github.com/projectM-visualizer/frontend-music-plug-in/wiki)
+
+If you're unsure whether your application is actually affiliated with us, please check
+the [applications list](projectM-Applications) first. Only those listed as "provided by the projectM team" are covered
+here and can be supported by the maintainers. For all other applications, please refer to their respective project pages
+or contact their authors directly for support inquiries.
 
 ## Integrating projectM into applications
 
@@ -35,7 +38,9 @@ Before starting, also make sure you have read the LGPL license and understood wh
 legally use and distribute projectM with your application.
 
 - [Download and build projectM for application development](Building-libprojectM)
+- [Quickstart guide for integrating projectM into your application](Integration-Quickstart-Guide)
 - [projectM API reference](API-Reference)
+- [Build troubleshooting](Build-Troubleshooting)
 - [Licensing obligations](projectM-Licensing)
 
 ## Contributing to projectM
