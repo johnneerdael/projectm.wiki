@@ -26,7 +26,6 @@ Optional packages for additional features:
 ```bash
 sudo apt install libsdl2-dev # for building the integrated developer test UI
 sudo apt install llvm-dev # for using the experimental LLVM Jit
-sudo apt install ninja # To build projectM with Ninja instead of make
 ```
 
 ### Download the projectM sources
