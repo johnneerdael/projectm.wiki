@@ -1,4 +1,4 @@
-# Building the projectM library
+# Building the projectM core library
 
 The following build instructions apply to the most recently released projectM sources.
 
