@@ -29,6 +29,10 @@ the [applications list](projectM-Applications) first. Only those listed as "prov
 here and can be supported by the maintainers. For all other applications, please refer to their respective project pages
 or contact their authors directly for support inquiries.
 
+projectM still has some rendering and compatibility issues in comparison to the original Milkdrop. We
+have [a guide listing all currently known differences and issues](Milkdrop-Compatibility), so please read this before
+opening a new bug report.
+
 ## Integrating projectM into applications
 
 If you are a developer and want to use projectM in your own application or project, that's great! Below you will find
