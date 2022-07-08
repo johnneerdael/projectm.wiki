@@ -74,6 +74,7 @@ utilized in a good umber of presets.
 Milkdrop supports a few additional operators since one of the last official releases which projectM currently does not
 understand:
 
+* Multiple assignment operators in one line: `a = b = 1;`
 * All compound assignment operators: `+=`, `-=`, `*=`, `/=`, `%=`, `|=`, `&=`, `^=`
 * Equality/comparison operators `==`, `!=`, `<=`, `>=`, `<`, `>`
 * Boolean operators: `||`, `&&`
