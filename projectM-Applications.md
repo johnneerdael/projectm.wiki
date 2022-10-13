@@ -50,7 +50,7 @@ involved in projectM core development and some of these apps might even be close
   last years.
 - [Clementine Music Player](https://www.clementine-player.org/)  
   Qt-based cross-platform music player inspired by Amarok 1.4 using projectM to visualize played audio.
-- [VCV Rack](https://vcvrack.com/)
+- [VCV Rack](https://vcvrack.com/)  
   The open-source Eurorack modular synthesizer simulator for Windows/Mac/Linux. ProjectM comes in two flavours LFMEmbedded and LFMFull that can be added 
   to your account from here (https://library.vcvrack.com/?query=&brand=RPJ&tag=&license=) 
 
