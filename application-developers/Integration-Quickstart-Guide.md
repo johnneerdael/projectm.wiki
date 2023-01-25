@@ -50,10 +50,9 @@ add_executable(MyApp
         main.cpp
         )
 
-# Replace libprojectM::shared with libprojectM::static to link against the static library instead
 target_link_libraries(MyApp
         PRIVATE
-        libprojectM::shared
+        libprojectM::projectM
         )
 ```
 
@@ -70,43 +69,51 @@ cmake -S /path/to/source \
 
 If libprojectM is installed in a standard path your toolchain is configured to look into, you won't need it.
 
-#### Using a different build system
+#### Using pkgconfig for other build systems
 
 If you can't or don't want to use CMake, you need to gather the library and include dirs on your own and add them
 manually to your project configuration.
 
-On Linux, libprojectM will also create a `libprojectM.pc` file for use with pkgconfig, which will be the tool of choice
-for autotools-based builds for example.
+On Linux and macOS, libprojectM will also create a `libprojectM.pc` file for use with pkgconfig, which will be the tool
+of choice for autotools-based builds for example. If you want to use the debug library, use `libprojectM-debug` as the
+pkgconfig package name instead.
 
-Other build systems might provide libprojectM packages in the future, but the projectM developers are not planning on
-creating or maintinaing those.
+The optional playlist library can be found using either `libprojectM-playlist` or `libprojectM-playlist-debug`,
+respectively.
 
 ### Call projectM in your code
 
 #### One word about memory allocation
 
 Before we start using the API, it is important to know how the API works in regard to memory allocation. The C API is
-technically a C wrapper around C++ code, to while you call C functions, they internally execute as C++ code in the
-library. In addition to that, the library, if loaded as a shared/dynamic library, might have a different heap area than
-your host application on some platforms.
+technically a C wrapper around C++ code. So even if you call C functions, they internally execute as C++ code in the
+library. In addition to that, the library, if loaded as a shared/dynamic library and depending on the platform, might
+use a different heap area and C/C++ runtime than your host application.
 
 To make sure all allocated memory is properly being disposed of after use, it must be freed in the same context where it
 has been allocated: if your application reserved memory, it has to release it. If libprojectM reserved memory, it must
 be released in the library code.
 
-Currently, this only applies to either strings or the settings structure. As a rule of thumb, here is a quick reference:
+Currently, this applies to all strings returned by projectM's getter functions. As a rule of thumb, here is a quick
+reference:
 
-- If a pointer (`char*` or `projectm_settings*`) is returned by an API function, _always_ use the
-  appropriate `projectm_free_xxx()` function if you're done using the data.
+- Returned data can be freed at any time, even after destroying any projectM/playlist instances.
+- If a pointer (e.g. `char*`) is returned by an API function, _always_ use the appropriate `projectm_free_string()`
+  function if you're done using the data.
 - If your code passes any self-allocated pointer to the API, it is safe to free the allocated memory immediately after
-  the call. Do _not_ use the `projectm_free_xxx()` functions on these pointers.
-- It is safe to pass temporary pointers to any API call, e.g. using `std::string::c_str()` in an argument.
+  the call. Do _not_ use the `projectm_free_string()` function on these pointers.
+- It is safe to pass temporary pointers to any API call, e.g. using `std::string::c_str()` in an argument. the functions
+  will always make a copy of the contents if needed.
 - You can use `projectm_alloc_string` to allocate memory for strings, but you _must_ then use `projectm_free_string` to
   free it after use.
-- If you call `projectm_free_settings`, all non-null `char*`members _must_ have been allocated
-  using `projectm_alloc_string`.
 - Any data pointers passed to callbacks are only valid until the callback returns. If you need the data afterwards,.make
   a copy. Your code _must not_ call `free` or `delete` on the passed data pointers inside the callback.
+- Your application has to make sure that registered callbacks (and the user_data pointer) always reference allocated
+  memory and existing functions.
+- The playlist library is separate from the core projectM library and comes with its own free functions. Use those for
+  all `projectm_playlist_*()` API return values.
+- The playlist library can return arrays of strings (`char**`). Call `projectm_playlist_free_string_array()` to free
+  those pointers.
 
 #### Create a new projectM instance
 
@@ -122,10 +129,10 @@ First, include the API header and create a new projectM instance:
 /* In your setup code: */
 
 /* Create a projectM instance with default settings */
-projectm_handle projectMHandle = projectm_create("", PROJECTM_FLAG_NONE);
+projectm_handle projectMHandle = projectm_create();
 if (!projectMHandle)
 {
-    /* Something went wrong. */
+    /* Something went wrong, most probably OpenGL isn't configured. */
 }
 ```
 
@@ -220,11 +227,45 @@ byte (`unsigned char*`) buffer:
 /* audio_data is passed in float/2ch format */
 void add_audio_to_projectm(const unsigned char* audio_data, unsigned int length)
 {
-    projectm_pcm_add_float_2ch_data(projectMHandle, (const float*)audio_data, length / sozeof(float) / 2 /* channels */);
+projectm_pcm_add_float_2ch_data(projectMHandle, (const float*)audio_data, length / sozeof(float) / 2 /* channels */);
 }
 ```
 
 Now projectM should start reacting to the audio.
+
+#### Using the playlist library
+
+The core projectM library uses callbacks to inform the application if it wants a new preset, e.g. if the display
+duration has timed out. The application can then load another preset.
+
+If only a simple playlist management is required, the playlist library implements an easy-to-use interface to do so. an
+application can create any number of playlist instances, filling them with different preset files. However, only one
+playlist can be connected to a projectM instance at any time. Only the connected playlist will receive the callbacks
+from the core library to switch to the next preset. If the application has previously registered the callbacks, it will
+also no longer receive the calls after connecting a playlist. A playlist can be disconnected either by connecting
+another playlist, or setting the `preset_switch_requested` and `preset_switch_failed` callbacks in the projectM instance
+to a different pointers.
+
+Remember to link the `libprojectM::Playlist` CMake target to the application to prevent undefined symbol errors.
+
+```c
+/* Create a projectM playlist and immediately connect it to the projectM instance */
+projectm_playlist_handle playlistHandle = projectm_playlist_create(projectMHandle);
+
+/* Add a preset path recursively, don't allow duplicates */
+projectm_playlist_add_path(playlistHandle, "/path/to/presets", true. false);
+
+/* Load a random preset in the playlist */
+projectm_playlist_set_shuffle(playlistHandle, true);
+projectm_playlist_play_next(playlistHandle, true);
+
+/* Create another, unconnnected projectM playlist */
+projectm_playlist_handle playlistHandleUnconnected = projectm_playlist_create(NULL);
+
+/* Swap playlists */
+projectm_playlist_connect(playlistHandleUnconnected, projectMHandle);
+projectm_playlist_connect(playlistHandle, NULL);
+```
 
 #### Audio data caveats
 
@@ -254,6 +295,7 @@ input as required.
 A good further reading is the [API reference](API-Reference) and looking at the available members in
 the `projectm_settings` structure.
 
-projectM also supports scanning a single directory recursively for presets, so your application doesn't need to do that.
-For proper playlist management, rating support and faster loading times it is recommended to fill the preset playlist
-using `projectm_add_preset_url()`. Future API extensions may add additional functionality for bulk playlist management.
+projectM also supports loading presets from a text buffer instead of local files. This is useful if the preset contents
+aren't stored locally, but streamed/loaded from other sources like the network or ZIP files. Use
+the `projectm_load_preset_data()` instead of `projectm_load_preset_file()` to pass in the preset data. For now, preset
+data is assumed to be in Milkdrop preset format.
