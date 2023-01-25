@@ -58,6 +58,41 @@ requires packages and other files to be found in a specific set of directories:
   this case, you need to either contact the author of the pre-built package or build the dependency yourself and add the
   installation dir to `CMAKE_PREFIX_PATH`.
 
+### CMake complains about "IMPORTED_IMPLIB not set for imported target ..."
+
+This warning will be displayed in CMake versions starting with 3.19 and above. It will most probably also contain a note
+to set policy `CMP0111`.
+
+Depending on the build type your dependencies, e.g. libprojectM, were built with, the exported package configuration
+will not contain all default build types CMake will create for multi-configuration generators. It will also be displayed
+if you use a single-configuration generator with a build type that is not found in the imported package.
+
+There are two solutions:
+
+1. Build the same configuration types the libprojectM package exports.
+2. Map your build configuration types to other imported configuration types.
+
+#### Only build against the same configuration types
+
+- With single configuration generators (e.g. Unix Makefiles), set `CMAKE_BUILD_TYPE` to one of the exported target
+  configurations.
+- With multiple configuration generators (e.g. Xcode and Visual Studio), set `CMAKE_CONFIGURATION_TYPES` to a
+  semicolon-separated list only containing the exported target configurations.
+
+#### Map your configuration types to other types on imported libraries
+
+Add a `MAP_IMPORTED_CONFIG_<CONFIG>` property on the imported library target (e.g. `libprojectM::shared`) for each build
+type you want to build with, but that is not available in the library package:
+
+```cmake
+set_target_properties(libprojectM::shared PROPERTIES
+        MAP_IMPORTED_CONFIG_MINSIZEREL Release
+        MAP_IMPORTED_CONFIG_RELWITHDEBINFO Release
+        )
+```
+
+This solution is only useful if the build has a fixed set of known configurations.
+
 ## Compilation issues
 
 ### General advice
