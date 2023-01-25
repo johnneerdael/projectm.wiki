@@ -64,7 +64,7 @@ These commands will build projectM and install it to /usr/local or the configure
 before:
 
 ```bash
-cmake --build . -- -j && sudo cmake --build . --target install 
+cmake --build . --parallel && sudo cmake --build . --target install 
 ```
 
 **Note**: You won't need to use `sudo` if the install prefix is writeable by your non-privileged user.
@@ -91,19 +91,19 @@ development files. To build projectM, both binaries and development files need t
   Raspberry Pi, Emscripten and the Universal Windows Platform.
 * [**glm**](https://github.com/g-truc/glm):  OpenGL Mathematics library. Optional, will use a bundled version with
   autotools or if not installed.
-* [**SDL2**](https://github.com/libsdl-org/SDL): Simple Directmedia Layer. Version 2.0.5 or higher is required to build
-  the test UI.
+* [**SDL2**](https://github.com/libsdl-org/SDL): Simple Directmedia Layer. Version 2.0.5 or higher is only required to
+  build the test UI (configured with `-DENABLE_SDL_UI=ON`).
 * [**LLVM**](https://llvm.org/): Low-Level Virtual Machine. Optional and **experimental**, used to speed up preset
-  execution by leveraging the LLVM JIT compiler.
+  execution by leveraging the LLVM JIT compiler. Due to frequent LLVM API changes, it will most probably fail to build.
 
 ### Only relevant for Windows:
 
 * [**vcpkg**](https://github.com/microsoft/vcpkg): C++ Library Manager for Windows. _Optional_, but recommended to
   install the aforementioned library dependencies.
-* [**GLEW**](http://glew.sourceforge.net/): The OpenGL Extension Wrangler Library. Only required if using CMake to
-  configure the build, the pre-created solutions use a bundled copy of GLEW.
+* [**GLEW**](http://glew.sourceforge.net/): The OpenGL Extension Wrangler Library. Used to wrap and load OpenGL
+  functions.
 
-NuGet is no longer supported.
+NuGet is no longer supported as Microsoft has dropped C++ support for this package manager some time ago.
 
 ## Building on Linux and macOS
 
@@ -114,7 +114,8 @@ NuGet is no longer supported.
   to the documentation of your build OS on how to find and install the required libraries.
 - On *BSD, install the appropriate Ports with `pkg install`.
 - On macOS, using [Homebrew](https://brew.sh/) is the recommended way of installing any dependencies not supplied by
-  Xcode.
+  Xcode. If you want to build universal binaries of projectM, homebrew cannot be used as it only supports the native OS
+  architecture.
 
 ### Building with CMake
 
@@ -190,7 +191,7 @@ If you want to provide arguments directly to the toolset command, add `--` at th
 by any additional arguments. CMake will pass these *unchanged and unchecked* to the subcommand:
 
 ```shell
-cmake --build /path/to/build/dir --config Release -- -j 4
+cmake --build /path/to/build/dir --config Release --parallel
 ```
 
 ## Building on Windows
@@ -370,22 +371,35 @@ CMake has no built-in way of printing all available configuration options. You c
 top-level `CMakeLists.txt` which contains a block of `option` and `cmake_dependent_option` commands, or use one of the
 available CMake UIs which will display the options after configuring the project once.
 
-### Boolean switches
+### Important build switches
 
-The following table also gives you an overview of the available options and their defaults. All options accept a boolean
+The following table also gives you an overview of important build options and their defaults. All options accept a
+boolean
 value (`YES`/`NO`, `TRUE`/`FALSE`, `ON`/`OFF` or `1`/`0`) and can be provided on the configuration-phase command line
 using the `-D` switch.
 
-| CMake option            | Default | Required dependencies | Description                                                                                      |
-|-------------------------|---------|-----------------------|--------------------------------------------------------------------------------------------------|
-| `ENABLE_DEBUG_PREFIX`   | `ON`    |                       | Adds `d` to the name of any binary file in debug builds.                                         |
-| `ENABLE_EMSCRIPTEN`     | `OFF`   | `GLES`, `Emscripten`  | Build for the web using Emscripten. Automatically enabled when using the Emscripten build tools. |
-| `ENABLE_SDL_UI`         | `OFF`   | `SDL2`                | Builds and installs the SDL test UI. Also required for the tests.                                |
-| `ENABLE_GLES`           | `OFF`   | `GLES`                | Use OpenGL ES 3 profile for rendering instead of the Core profile.                               |
-| `ENABLE_THREADING`      | `ON`    | `pthreads`            | Enable multithreading support. If enabled, will cause an error if pthreads are not available.    |
-| `ENABLE_NATIVE_PRESETS` | `OFF`   |                       | Builds and installs the binary (native) preset libraries.                                        |
-| `ENABLE_TESTING`        | `OFF`   | `SDL2`                | Builds the unit tests.                                                                           |
-| `ENABLE_LLVM`           | `OFF`   | `LLVM`                | Enables experimental LLVM JIT support.                                                           |
+| CMake option        | Default | Required dependencies | Description                                                                                 |
+|---------------------|---------|-----------------------|---------------------------------------------------------------------------------------------|
+| `BUILD_TESTING`     | `OFF`   |                       | Builds the unit tests.                                                                      |
+| `BUILD_SHARED_LIBS` | `ON`    |                       | Build projectM as shared libraries. If `OFF`, build static libraries.                       |
+| `ENABLE_PLAYLIST`   | `ON`    |                       | Builds and installs the playlist library.                                                   |
+| `ENABLE_EMSCRIPTEN` | `OFF`   | `Emscripten`          | Build for the web using Emscripten. Only supports build as a static library and using GLES. |
+
+### Experimental and application-dependent build switches
+
+The following table contains a list of build options which are only useful in special circumstances, e.g. when
+developing libprojectM, trying experimental features or building the library for a special use-case/environment.
+
+| CMake option           | Default | Required dependencies | Description                                                                                                                                                   |
+|------------------------|---------|-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ENABLE_SDL_UI`        | `ON`    | `SDL2`                | Builds the SDL-based test application. Only used for development testing, will not be installed.                                                              |
+| `ENABLE_GLES`          | `OFF`   | `GLES`                | Use OpenGL ES 3 profile for rendering instead of the Core profile.                                                                                            |
+| `ENABLE_THREADING`     | `ON`    |                       | Enable multithreading support for preset loading if available.                                                                                                |
+| `ENABLE_OPENMP`        | `ON`    | `OpenMP`              | Enable OpenMP support if available.                                                                                                                           |
+| `ENABLE_DEBUG_POSTFIX` | `ON`    |                       | Adds `d` (by default) to the name of any binary file in debug builds.                                                                                         |
+| `ENABLE_SYSTEM_GLM`    | `OFF`   |                       | Builds against a system-installed GLM library.                                                                                                                |
+| `ENABLE_LLVM`          | `OFF`   | `LLVM`                | Enables **highly experimental** LLVM JIT support. Will most probably not build, as the LLVM API changes frequently.                                           |
+| `ENABLE_CXX_INTERFACE` | `OFF`   |                       | Exports symbols for the `ProjectM` and `PCM` C++ classes and installs the additional the headers. Using the C++ interface is not recommended and unsupported. |
 
 ### Path options
 
@@ -394,11 +408,23 @@ the following options are appended to the value
 of [`CMAKE_INSTALL_PREFIX`](https://cmake.org/cmake/help/latest/variable/CMAKE_INSTALL_PREFIX.html) (which, on most UNIX
 platforms, defaults to `/usr/local`):
 
-| CMake option            | Default          | Description                                                            |
-|-------------------------|------------------|------------------------------------------------------------------------|
-| `PROJECTM_BIN_DIR`      | `bin`            | Directory where executables (e.g. the unit tests) are installed.       |
-| `PROJECTM_LIB_DIR`      | `lib`            | Directory where libprojectM is installed.                              |
-| `PROJECTM_INCLUDE_DIR`  | `include`        | Directory where the libprojectM include files will be installed under. |
+| CMake option           | Default        | Description                                                                                |
+|------------------------|----------------|--------------------------------------------------------------------------------------------|
+| `CMAKE_INSTALL_PREFIX` | (OS dependent) | Base directory where the projectM libraries, includes and support files will be installed. |
+| `PROJECTM_BIN_DIR`     | `bin`          | Directory where executables (e.g. the SDL standalone application) are installed.           |
+| `PROJECTM_LIB_DIR`     | `lib[64]`      | Directory where libprojectM is installed.                                                  |
+| `PROJECTM_INCLUDE_DIR` | `include`      | Directory where the libprojectM include files will be installed under.                     |
+
+### Other options
+
+Various other options for specific needs.
+
+| CMake option               | Default                                | Description                                                                                                       |
+|----------------------------|----------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| `CMAKE_DEBUG_POSTFIX`      | `d` (if `ENABLE_DEBUG_POSTFIX` is set) | Postfix appended to debug libraries.                                                                              |
+| `CMAKE_INSTALL_BINDIR`     | `bin`                                  | Another way to specify the binary installation directory. Used as default value for `PROJECTM_BIN_DIR`.           |
+| `CMAKE_INSTALL_LIBDIR`     | `lib` or `lib64`                       | Another way to specify the library installation directory. Used as default value for `PROJECTM_LIB_DIR`.          |
+| `CMAKE_INSTALL_INCLUDEDIR` | `include`                              | Another way to specify the include file installation directory. Used as default value for `PROJECTM_INCLUDE_DIR`. |
 
 ## Always perform out-of-tree builds!
 
@@ -453,8 +479,8 @@ several reasons:
    deleting the build directory).
 3. For some configurations, even Release build artifacts may contain debug symbols until they are installed.
 
-It is fine to build and run executables from the build directory for development and debugging. For packaging, always
-use the `install` target and copy files from there.
+It is fine to build and run executables from the build directory for development and debugging. For packaging or using
+libprojectM in other projects, always use the `install` target and copy files from there.
 
 ### Generated files
 
@@ -470,13 +496,8 @@ In the top-level build directory, CMake creates a few files that are present on 
 - The top-level project file for use with the selected build toolset, e.g. `Makefile`, `build.ninja`, `projectm.sln`
   or `projectm.xcodeproj`, plus additional toolset-specific files.
 
-The projectM build files generate additional files used in the build and install phases:
-
-- `config.inp`: The default configuration file, by default installed to `<prefix>/share/projectM`.
-- `libprojectM.pc`: Package configuration file for use with `pkgconfig`.
-- `include/config.h`: A forced include file that contains macro definitions to enable or disable certain code features
-  based on the build configuration and availability of platform headers and features. Similar to the
-  autoheader-generated file.
+The projectM build files generate additional files used in the build and install phases. These are scattered over the
+build tree, but installed into the proper directories. Do not try and gather these files yourself from the build tree.
 
 ### Subdirectory structure
 
@@ -484,6 +505,8 @@ The rest of the directory structure generally resembles the source tree. Source 
 a `CMakeLists.txt` file will also be created in the build tree with the same relative path. Each of these subdirectories
 contains a `CMakeFiles` directory with CMake-internal data, generated project files for the select toolset, e.g.
 makefiles and any temporary compile artifacts.
+
+The directory structure is created by CMake and may change depending on the generator and CMake version used.
 
 ### Executable and library locations
 
@@ -498,66 +521,35 @@ on Windows.
 
 ## Using libprojectM in other CMake projects
 
-See also: [Integration quickstart guide](Integration-Quickstart-Guide)
+The projectM library can be used as a static library or shared library in other CMake-based projects to provide embedded
+audio visualization. It is highly recommended to build projectM as shared libraries for maximum compatibility and LGPL
+compliance.
 
-The built and installed static or shared projectM library can be used in other CMake-based projects to provide embedded
-audio visualization using `find_package(libprojectM)`. There are also two additional ways:
-
-- Importing the library CMake targets directly from the build tree without installation.
-- Directly adding/compiling the libprojectM source tree into the embedding application.
-
-The latter approach is not recommended for different technical reasons and should generally be avoided.
+The build directory is not structured in a way that other projects can make use of it. Use the `install` target to copy
+all required files to the configured installation prefix. You can customize the subdirectories for libraries, includes
+and binaries using the `PROJECTM_<X>>_DIR` variables when configuring the CMake project.
 
 ### Importing libprojectM targets from the build tree
 
-This approach is useful for projects that either require more in-depth access to the projectM library files, especially
-to headers that are not installed as part of the public API. This might cause issues if the internal headers change, but
-gives a broader set of features and more control to the developer.
+This approach is not recommended, but can be useful for projects that either require more in-depth access to the
+projectM library files, especially to headers that are not installed as part of the public API. This might cause issues
+if the internal headers change, but gives a broader set of features and more control to the developer.
 
-To use the targets, follow these steps:
-
-- Configure the build directory as needed.
-- Build the required library targets `projectM_static` and `projectM_shared` as needed, or simply everything.
-- Include the file `src/libprojectM/projectM-exports.cmake` from the projectM build tree in your project.
-
-All targets and their interface properties are now defined and can be used.
-
-#### Example
-
-```cmake
-# libprojectM.a/.lib is already built.
-set(PROJECTM_BUILD_DIR "/some/path/to/projectM/build")
-include("${PROJECTM_BUILD_DIR}/src/libprojectM/projectM-exports.cmake")
-
-add_executable(MyApp main.cpp)
-
-target_link_libraries(MyApp PRIVATE libprojectM::static)
-```
-
-This will also add all projectM include directories to the target's source files, pointing to the respective projectM
-source directories.
-
-Look at the generated file in the build tree if you need more details about the available targets.
+Please refer to the [`ExternalProject`](https://cmake.org/cmake/help/latest/module/ExternalProject.html) CMake module
+documentation on how to set up the libprojectM build system for use in another project.
 
 ### Importing libprojectM targets from an installed version
 
-This is the recommended way of importing libprojectM in your project. This project installs a set of CMake files
-in `<PREFIX>/<LIBDIR>/cmake/libprojectM`, containing target definitions, version and dependency checks as well as any
-additional libraries required for linking. Other projects then use CMake's `find_package` command to search for these
-files in [different locations](https://cmake.org/cmake/help/latest/command/find_package.html#search-procedure).
+This is the recommended and supported way of importing libprojectM in your project. This project installs a set of CMake
+files in `<PREFIX>/<LIBDIR>/cmake/libprojectM`, containing target definitions, version and dependency checks as well as
+any additional libraries required for linking. Other projects then use CMake's `find_package` command to search for
+these files in [different locations](https://cmake.org/cmake/help/latest/command/find_package.html#search-procedure).
 
 In the case projectM libraries and headers are not installed in any system search path, you need to add either the
 install prefix path (the top-level install dir) or the directory containing the libraries (the `lib` dir by default) to
 the [`CMAKE_PREFIX_PATH`](https://cmake.org/cmake/help/latest/variable/CMAKE_PREFIX_PATH.html) list.
 
-If the package was found, you can then link against one of these provided targets:
-
-- `libprojectM::static` - The static library (`.a` or `.lib`).
-- `libprojectM::shared` - The shared library (`.so`, `.dylib` or `.dll`).
-
-Note that the availability of the targets depend on the platform and build configuration, so only one of those might be
-available. You can check with `if(TARGET libprojectM::static)` and `if(TARGET libprojectM::shared)` to select the
-available or preferred one.
+If the package was found, you can then link against libprojectM by using the `libprojectM::projectM` target.
 
 Depending on how the package was built, targets might be available for multiple configurations or only `Release`. CMake
 will automatically select the most appropriate one to link.
@@ -565,21 +557,35 @@ will automatically select the most appropriate one to link.
 Include dirs, additional link dependencies and possible compiler options will be propagated to any target the library is
 linked to.
 
-#### Example
+#### Using the optional playlist library
 
-Links the shared library preferably, with fallback to static:
+If you want to use the optional playlist library, you need to specifically request it as a component:
 
 ```cmake
-find_package(libprojectM REQUIRED)
+find_package(libprojectM COMPONENTS Playlist)
+```
 
-if (TARGET libprojectM::shared)
-    set(PROJECTM_LINK_TARGET libprojectM::shared)
-else ()
-    # If this target is also unavailable, CMake will error out on target_link_libraries().
-    set(PROJECTM_LINK_TARGET libprojectM::static)
-endif ()
+You can either use `REQUIRED` to force a fatal error if the component cannot be found or check if the target exists
+using:
+
+```cmake
+if(TARGET libprojectM::playlist)
+    # ...
+endif()
+```
+
+If you link the playlist library, the main `libprojectM::projectM` target will be linked automatically as a dependency.
+
+#### Example
+
+Searches for projectM and the playlist library and links both to the application:
+
+```cmake
+find_package(libprojectM REQUIRED COMPONENTS Playlist)
 
 add_executable(MyApp main.cpp)
 
-target_link_libraries(MyApp PRIVATE ${PROJECTM_LINK_TARGET})
+target_link_libraries(MyApp PRIVATE
+        libprojectM::Playlist
+        )
 ```
