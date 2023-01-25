@@ -1,10 +1,15 @@
-# projectM user manual for standalone applications
+# projectM 3.1.x User Manual for Standalone Applications
 
-This manual covers the following standalone applications developed by the projectM core team:
+This manual covers the following standalone applications developed by the projectM core team and released with projectM
+versions up to 3.1.12:
 
 - The SDL-based, UI-less application available on the GitHub releases page.
-- The Steam version of projectM, which is identical to the above.
 - The Qt-based frontend for Linux.
+
+:exclamation: Note: this document does _not_ cover the new SDL2 frontend available in
+the [frontend-sdl2 repository](https://github.com/projectM-visualizer/frontend-sdl2). Please see
+the [frontend-sdl2 Wiki](https://github.com/projectM-visualizer/frontend-sdl2/wiki) for up-to-date documentation of this
+application.
 
 ## Installing
 
