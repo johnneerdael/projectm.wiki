@@ -111,15 +111,6 @@ While most of the shaders in presets can be translated correctly, there are stil
 in the transpiler, but HLSL has some unique features which are not supported by GLSL and cannot be translated without
 manually rewriting the preset shader code.
 
-### Additional text after the shader_body{} function
-
-In Milkdrop, all code/text following the closing bracket after the shader's main function is ignored, as it cannot be
-called and thus won't have any effect. Some preset authors used this to add some credits or greetings (or simply "END")
-after the shader code. Currently, projectM will not truncate this text and fail to translate/compile the shader.
-
-This will be fixed with [pull request 629](https://github.com/projectM-visualizer/projectm/pull/629) using a very basic
-skip-and-cut methodology on the input HLSL shader code.
-
 ### Global shader variables
 
 HLSL supports "extern" shader variables, which are in theory meant to be set from the outside like read/write uniforms,
