@@ -227,7 +227,7 @@ byte (`unsigned char*`) buffer:
 /* audio_data is passed in float/2ch format */
 void add_audio_to_projectm(const unsigned char* audio_data, unsigned int length)
 {
-projectm_pcm_add_float_2ch_data(projectMHandle, (const float*)audio_data, length / sozeof(float) / 2 /* channels */);
+    projectm_pcm_add_float(projectMHandle, (const float*)audio_data, length / sizeof(float), 2 /* channels */);
 }
 ```
 
