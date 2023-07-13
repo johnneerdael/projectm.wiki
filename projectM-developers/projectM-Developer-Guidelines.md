@@ -1,19 +1,22 @@
 # Contributing
 
-## Issue Tracker
+## Issue Tracking
 
-Use the issue tracker to report bugs, request new features, or ask questions. Before submitting a new issue, search the existing issues to avoid duplicates. When reporting a bug, please include steps to reproduce it and provide relevant information such as operating system, browser version, etc.
+Use the issue tracker to report bugs, request new features, or ask questions. Before submitting a new issue, search the existing issues to avoid duplicates. When reporting a bug, please include steps to reproduce it and provide relevant information such as operating system, classes and methods involved, etc.
 
-## Feature Requests
+## Making contributions and Pull Requests
 
-If you have an idea for a new feature, you can submit a feature request. Describe the feature in detail, explaining its purpose and potential implementation. The community and maintainers will review the request and provide feedback.
+## Contributing
 
-## Pull Requests
+Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
 
-We welcome pull requests from the community. To submit a pull request:
+If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
+Don't forget to give the project a star! Thanks again!
 
-1. Fork the repository and create a new branch for your changes.
-2. Make the necessary changes and ensure that your code adheres to the project's coding guidelines.
+1. Fork the Project 
+2. Create your Feature Branch (`git checkout -b feature/AmazingNewFeature`)
 3. Test your changes thoroughly to avoid introducing new bugs.
-4. Submit the pull request, providing a clear description of the changes made, along with any relevant information or context.
-5. The pull request will be reviewed by the maintainers, who may suggest changes or provide feedback. Once approved, it will be merged into the main branch.
+4. Commit your Changes (`git commit -m 'Add some AmazingNewFeature'`)
+5. Push to the Branch (`git push origin feature/AmazingNewFeature`)
+6. Open a Pull Request providing a clear description of the changes made, along with any relevant information or context
+7. The pull request will be reviewed by the maintainers, who may suggest changes or provide feedback. Once approved, it will be merged into the main branch
