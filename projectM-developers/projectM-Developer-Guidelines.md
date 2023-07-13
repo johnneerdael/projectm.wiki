@@ -1,14 +1,14 @@
-**# Contributing**
+# Contributing
 
-**## Issue Tracker**
+## Issue Tracker
 
 Use the issue tracker to report bugs, request new features, or ask questions. Before submitting a new issue, search the existing issues to avoid duplicates. When reporting a bug, please include steps to reproduce it and provide relevant information such as operating system, browser version, etc.
 
-**## Feature Requests**
+## Feature Requests
 
 If you have an idea for a new feature, you can submit a feature request. Describe the feature in detail, explaining its purpose and potential implementation. The community and maintainers will review the request and provide feedback.
 
-**## Pull Requests**
+## Pull Requests
 
 We welcome pull requests from the community. To submit a pull request:
 
