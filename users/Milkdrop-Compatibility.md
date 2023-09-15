@@ -3,102 +3,57 @@ Milkdrop Compatibility
 
 While the goal of projectM is to achieve the best Milkdrop compatibility possible, there still are - and always be -
 some differences when it comes to rendering presets. This document gives you an overview over all known issues and
-whether they can be solved or not.
+whether they can be solved or not. The document reflects the state of the current development in the master branch, and
+not necessarily the latest stable release.
 
-Most unsupported functionality is related to "recent" additions in Milkdrop 2.2, especially the new ns-eel2 parser.
-projectM's equation parser code was written in the early Milkdrop 1.x era, and hasn't seen any substantial updates since
-then.
+Most of the still unsupported functionality is related to Milkdrop 2 shaders in presets.
 
-If you find any differences not already covered by this document,
+If you find any differences in the master branch not already covered by this document,
 please [open a bug report in our issue tracker](
 https://github.com/projectM-visualizer/projectm/issues/new?assignees=&labels=&template=bug_report.md&title=).
 
-## Parser issues
+## .milk Parser state
 
-The current preset parser uses a completely different approach for parsing presets than Milkdrop. Parsing is done in a
-straightforward way, ignoring line numbers and expecting everything to be in the correct order. This is not an issue for
-the majority of presets, but if there are even tiny errors in the file, the parser might read it in a different way than
-Milkdrop.
+The preset file parser has been rewritten and vastly simplified for the libprojectM 4.1 release. It now uses a very
+similar approach to reading a .milk file as Milkdrop and uses the same default and fallback values as the original
+implementation.
 
-As mentioned above, line numbers are not honored. Milkdrop will search for a certain prefix, e.g. `per_frame_`, and then
-start counting at 1, adding the number to the prefix and try to find a matching line in the file. The first line found
-is loaded, then the number is incremented by 1 and so on. If the parser does not find the key, it aborts. projectM's
-parser in contrast will read the file from start to end and just reads the prefix of a line key, then adds the code in
-the line to the specific equation block, no matter if there are gaps in the numbers, the line order is wrong etc.
-
-In addition to the above issue, the parser only understands equation code in the form `var = expr;`, where `var` is the
-name of a variable/parameter and `expr` is any equation returning a value. Some Milkdrop features also allow functions
-on the left-hand side of an assignment, or no assignment at all. Some examples are:
-
-```
-megabuf(some_index) = sin(x);
-loop(count, x = x + sin(aaa); y = y - cos(bbb));
-```
-
-Besides the actual functions not being supported (see below), the parser isn't able to read such lines without major
-changes.
-
-There is an effort to completely rewrite the preset parser, adding a preprocessor (similar to how the Milkdrop parser
-works) and adding support for the missing constructs below. If you are interested in the implementation progress, please
-[follow this branch](https://github.com/kblaschke/projectm/tree/rewrite-preset-parser).
+The file parser should now be fully compatible with the Milkdrop 2.2 source code release.
 
 ## Preset equations
 
 Equations are the CPU-calculated part of Milkdrop presets, e.g. the "per-point"/"per-frame" code, shapecode and
 wavecode. Equation code can be identified in preset files not having a backtick (\`) after the equal sign.
 
-### Unsupported functions in equations
+In release 4.1, the equation compiler has been reimplemented from scratch in
+a [separate evaluation library](https://github.com/projectM-visualizer/projectm-eval), making all well-formatted
+equation code fully compatible with the original Milkdrop ns-eel2 compiler. It supports all features present in the last
+source code release, including loops, regXX vars, (g)megabuf, all documented and undocumented functions, the
+undocumented `$PI`, `$PHI` and other constants.
 
-Currently, projectM does not implement or support the following functions in equations:
+It also implements as under-the-hood quirks like `if()` returning variable references and the ability to use such
+expressions on the left side of assignments.
 
-* `loop(count, statement1; statement2; ...)` - loops `count` number of times over the given statements.
-* `while(expr)` - executes `expr` at least once and until it returns 0
-  (aborts after 0x100000 (1048576) loop iterations).
-* `megabuf(index)` - returns (or assigns if used as an lvalue) a floating-point number in the equation-local memory
-  buffer.
-* `gmegabuf(index)` - returns (or assigns if used as an lvalue) a floating-point number in the global memory buffer.
-* `freembuf(block)` - frees all megabuf RAM from the given memory buffer block until the end of allocated RAM.
-* `memcpy(dstoffset, srcoffset, count)` - copies `count` values from source to destination offset in megabuf RAM.
-* `memset(offset, value, count)` - sets `count` number of values beginning at `offset` to `value`.
-* `exec2(stmt1, stmt2)` - executes both statements in order and returns the return value of the second statement.
-* `exec3(stmt1, stmt2, stmt3)` - executes all three statements in order and returns the return value of the third
-  statement.
-* `invsqrt(num)` - returns the fast inverse square root of the given number.
+There also is
+a [full documentation of all available functions](https://github.com/projectM-visualizer/projectm-eval/blob/master/docs/Expression-Syntax.md)
+in the library repository.
 
-Any preset using one or more of these functions will not work properly as the code block using those cannot be parsed.
-Most of these functions are undocumented and thus rarely or never used, but `loop` and `[g]megabuf` are heavily
-utilized in a good umber of presets.
+### Error handling
 
-### Unsupported operators in equations
+The only real difference between both compilers is the way errors in the code are handled.
 
-Milkdrop supports a few additional operators since one of the last official releases which projectM currently does not
-understand:
+In Milkdrop, the compiler does ignore _some_ syntax errors in the code. Depending on where the error is located in the
+program and how it syntactically breaks the parser, only a single expression (up to the next ;), a whole block or the
+remaining program can cease to work. The author doesn't get any information other than the code not working as intended.
 
-* Multiple assignment operators in one line: `a = b = 1;`
-* All compound assignment operators: `+=`, `-=`, `*=`, `/=`, `%=`, `|=`, `&=`, `^=`
-* Equality/comparison operators `==`, `!=`, `<=`, `>=`, `<`, `>`
-* Boolean operators: `||`, `&&`
-* Power operator: `^`
-* Negation operator: `!`
-* Ternary operator (short-hand if): `cond ? trueexp : falseexp`
-* Memory access operator: `gmem[index]`, `index[offset]` and `index[]` (which is short for `index[0]`)
+The libprojectM compiler will always reject the whole code block. Currently, it is silently discarded, but there will be
+proper error handling in a future version, so preset authors can get proper feedback in which line/column of their
+expression code they've made an error.
 
-While those operators are undocumented in any official Milkdrop guides, there are presets using them. These won't work
-in projectM.
-
-### Unsupported constants expressions
-
-Milkdrop has a few mathematical constants and expressions which can be used in equation code. projectM currently doesn't
-support any of these:
-
-* `$PI` - evaluates to 3.141592653589793
-* `$E` - evaluates to 2.71828183
-* `$PHI` - evaluates to 1.61803399
-* `$'c'` - evaluates to the numerical ASCII (ordinal) value of `c`
-* `$Xn` - evaluates to the decimal value of the hexadecimal number `n` (can be up to 16 hex digits long)
-
-These expressions are not documented, and currently there are no presets known to use them. If they are used though,
-projectM will currently not be able to parse such presets.
+This difference can lead to a few presets not running properly in projectM while they seem to work correctly in
+Milkdrop. Implementing the same fuzzy error handling as in Milkdrop would have required a completely different approach
+to parsing/compiling the code, and as it only affects a handful of presets, fixing the milk files is regarded to be the
+better solution.
 
 ## Shaders
 
@@ -169,10 +124,41 @@ not updated much since then. Presets can use shader language levels supported by
 There is no list of known unsupported functions right now. Please inform the projectM team if you have identified an
 unsupported intrinsic.
 
+### SamplerState structs
+
+Some presets use the `SamplerState` struct in HLSL shaders to override some sampler settings like the repeat mode or the
+min/mag filter modes. While it is perfectly valid in DirectX 9, newer DirectX versions and OpenGL do not allow to change
+these parameters on the GPU side.
+
+This means that presets using this struct will not have their shader compile and a loading error will be issued. There
+are only a few presets using it, so it's very rare to encounter this specific issue.
+
 ## Rendering differences
 
 While the above issues will naturally affect the preset rendering and visual quality, there are other issues in
 emulating Milkdrop's waveform and shape rendering code not related to shaders or equation parsing.
+
+### Random texture selection does not work
+
+Currently, random texture selection (e.g. by using `sampler_rand00` in shaders) does not work and will fail to load any
+texture, resulting in the preset being mostly black.
+
+#### Related issues
+
+- [#726 Implement random texture selection](https://github.com/projectM-visualizer/projectm/issues/726)
+
+### Old-style (Milkdrop 1.4) presets render upside down
+
+Due to the issue that texture/screen coordinates work differently in DirectX and OpenGL, all drawing has to be done
+upside down and is then flipped when applying the warp shader. As classic presets use different effects, the image is
+not flipped properly and thus ends up flipped on the Y axis when displayed.
+
+Some effects also don't line up properly, e.g. custom waves and shapes, so it's not just the final image flip that is
+broken.
+
+#### Related issues
+
+- [#725 Milkdrop 1.4 presets or only some effects render upside down](https://github.com/projectM-visualizer/projectm/issues/725)
 
 ### Presets are too dark in higher resolutions
 
@@ -191,22 +177,24 @@ value larger than
 one. Besides not being supported by all drivers/platforms, this caused some weird rendering artifacts like gaps and
 bright sport at corners, while anything rendered as dots was always 1px in size, no exceptions.
 
-### Presets are generally too dark or bright
+#### Related issues
 
-Some blending modes work slightly differently between OpenGL and Direct3D. This results in some built-in blend
-modes to either darken or brighten the image too much between frames.
+- [#682 Improve line rendering on higher resolutions](https://github.com/projectM-visualizer/projectm/issues/682)
 
-We are looking into these issues in future versions and will try to mitigate them, e.g. by using custom fragment shaders
-instead of built-in OpenGL blend modes to get a better result.
+## Audio analyzer differences
 
-### Waveforms or shapes are rendered way too small
+The (FFT) spectrum analyzer used in projectM creates a very different range of values as Milkdrop does. Specifically,
+all values have very high peak numbers, resulting in similarly high values in the bass/mid/treb (and their "att"
+versions) expression variables. The same is true for waveforms using spectrum data, e.g. custom waves or the default
+waveform with mode 8.
 
 Some presets, for
 example ["shifter - robotopia.milk"](https://github.com/projectM-visualizer/presets-milkdrop-original/blob/e03b83e3338d8f1ed6cbcf908c719f249ef24288/Milkdrop-Original/shifter%20-%20robotopia.milk
-), only render a very small shape in the center of the screen. In some affected presets, the first one or two frames
-show correctly, but quickly shrink into the center.
+), make use of the mentioned values under the assumption they stay in the documented 0.7 to 1.3 range. With the values
+being way too high and almost never falling below 1, the robotopia preset for example renders a very small shape in the
+center of the screen. In other affected presets, where these values are used for different calculations, it may result
+in superfast movement, much more scaling of waves and shapes on beats as intended and all kinds of other glitches.
 
-The issue has not been investigated thoroughly yet, but seems to be related to some equation variables not properly
-being propagated between code blocks, reset at the wrong time or not being transferred to the next frame. A large number
-of presets might be affected, but not all with the same visible effect as in the example above.
+#### Related issues
 
+- [#708 Beat detection values (bass, mid, treb + _att variants) are too high.](https://github.com/projectM-visualizer/projectm/issues/708)
