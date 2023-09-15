@@ -43,6 +43,13 @@ cd /path/to/local/repo
 git fetch --all --tags
 ```
 
+libprojectM has some external dependencies added as submodules, so after a fresh clone, remember to also download those:
+
+```bash
+git submodule init
+git submodule update
+```
+
 ### Build and install projectM
 
 Replace `/usr/local` with your preferred installation prefix.
@@ -207,7 +214,7 @@ install [vcpkg from GitHub](https://github.com/microsoft/vcpkg) by following the
 following packages for your desired architecture (called "triplet"):
 
 - `glew`
-- `sdl2`
+- `sdl2` (Optional. Only required if you want to build the test UI)
 
 The `glew` package will also pull in the `opengl` libraries.
 
@@ -241,6 +248,28 @@ configuration assistant, then select the above `vcpkg.cmake` file on the second 
 
 Another option is to open the project folder in a recent Visual Studio version as a CMake project and configure CMake
 using Visual Studio's JSON-based settings file.
+
+#### Additional toolchain/runtime settings
+
+Depending on how you will build/link libprojectM, you also need to specify the vcpkg triplet and the MSVC runtime to use
+when building the project.
+
+To specify the vcpkg triplet you want to use, matching the one you've given while installing the dependencies, can be
+specified vis the `VCPKG_TARGET_TRIPLET` CMake option. To use the `x64-windows-static` triplet,
+add `-DVCPKG_TARGET_TRIPLET=x64-windows-static`to the CMake command above.
+
+You also have to specify the MSVC runtime library variant (MultiThreaded or MultiThreadedDLL for either Release or
+Debug) when building the library. To do so, add the following CMake parameters for the variant you need:
+
+- To use the static runtime (`/MT` and `/MTd`): `-DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded$<$<CONFIG:Debug>:Debug>"`
+- To use the shared library runtime  (`/MD`
+  and `/MDd`): `-DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"`
+
+Also be aware that if you use libprojectM with CMake build types it wasn't built for (e.g. a `Release` build of
+libprojecTM in a project that is being built with `RelWithDbgInfo`), you have to tell CMake to map the configuration
+types for imported libraries. This can be done via
+the [`MAP_IMPORTED_CONFIG_<CONFIG>`](https://cmake.org/cmake/help/latest/prop_tgt/MAP_IMPORTED_CONFIG_CONFIG.html)
+variables. Ideally, build libprojectM with the same configuration types as your application.
 
 #### Building the solution
 
@@ -569,9 +598,9 @@ You can either use `REQUIRED` to force a fatal error if the component cannot be 
 using:
 
 ```cmake
-if(TARGET libprojectM::playlist)
+if (TARGET libprojectM::playlist)
     # ...
-endif()
+endif ()
 ```
 
 If you link the playlist library, the main `libprojectM::projectM` target will be linked automatically as a dependency.
