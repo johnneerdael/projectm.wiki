@@ -315,22 +315,32 @@ cmake --build "<path to build dir>" --config Release
 
 ### Raspberry Pi (and other embedded systems)
 
-* projectM is arch-independent, although there are some SSE2 enhancements for x86
-* [Notes on running on raspberry pi](https://github.com/projectM-visualizer/projectm/issues/115)
+To build on the Raspberry Pi, `ENABLE_GLES` must be set to `ON`. Using the latest Raspberry OS is also recommended.
 
 ### Build using NDK for Android
 
-To build projectM using the Android SDK, please refer to the official NDK docs:
+To build projectM for Android, please refer to the official NDK docs:
 
 > https://developer.android.com/ndk/guides/cmake
 
-It is highly recommended using the latest NDK and CMake >= 3.21 for building.
+It is highly recommended using the latest NDK and CMake >= 3.23 for building. While configuring CMake, add the following
+additional parameters:
 
-### LLVM JIT
+- `-DCMAKE_TOOLCHAIN_FILE="<ANDROID_NDK_ROOT>/build/cmake/android.toolchain.cmake"`  
+  Replace `<ANDROID_NDK_ROOT>` with your NDK root dir (or the proper environment variable, if set). This will use the
+  Android NDK CMake file, which takes care of setting all the build parameters, compiler and include paths etc. for the
+  build. It will also set `CMAKE_SYSTEM_NAME` to `Android`.
+- `-DANDROID_PLATFORM=<Platform ID>`  
+  Set this to your target API/SDK version, e.g. `25` or `android-N-MR1`.
+- `-DANDROID_ABI=<ABI>`  
+  Replace `<ABI>` with your target CPU architecture you're building for. In most cases, this will be `arm64-v8a`
+  or `x64_64`.
+- `-DBUILD_TESTING=NO -DENABLE_SDL_UI=OFF`  
+  These two aren't necessarily required, but have to be set to the given values. This will skip the Google Test and SDL2
+  dependencies entirely.
 
-There are some optimizations for parsing preset equations that leverage the LLVM JIT. You can try adding the CMake
-option `-DENABLE_LLVM=ON` to enable them. They may not work with a newer version of
-LLVM (https://github.com/projectM-visualizer/projectm/pull/360).
+If you don't directly use projectM from other C/C++ code, writing a JNI wrapper is required to call the projectM
+functions from Java or Kotlin.
 
 ### Presets and textures
 
@@ -413,6 +423,9 @@ using the `-D` switch.
 | `BUILD_SHARED_LIBS` | `ON`    |                       | Build projectM as shared libraries. If `OFF`, build static libraries.                       |
 | `ENABLE_PLAYLIST`   | `ON`    |                       | Builds and installs the playlist library.                                                   |
 | `ENABLE_EMSCRIPTEN` | `OFF`   | `Emscripten`          | Build for the web using Emscripten. Only supports build as a static library and using GLES. |
+| `ENABLE_GLES`       | `OFF`   | `GLES 3`              | Use OpenGL ES 3 profile for rendering instead of the Core profile.                          |
+
+Note that `ENABLE_GLES` will be forcibly set to `ON` for Emscripten and Android builds, making it mandatory.
 
 ### Experimental and application-dependent build switches
 
@@ -422,12 +435,9 @@ developing libprojectM, trying experimental features or building the library for
 | CMake option           | Default | Required dependencies | Description                                                                                                                                                   |
 |------------------------|---------|-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `ENABLE_SDL_UI`        | `ON`    | `SDL2`                | Builds the SDL-based test application. Only used for development testing, will not be installed.                                                              |
-| `ENABLE_GLES`          | `OFF`   | `GLES`                | Use OpenGL ES 3 profile for rendering instead of the Core profile.                                                                                            |
 | `ENABLE_THREADING`     | `ON`    |                       | Enable multithreading support for preset loading if available.                                                                                                |
-| `ENABLE_OPENMP`        | `ON`    | `OpenMP`              | Enable OpenMP support if available.                                                                                                                           |
 | `ENABLE_DEBUG_POSTFIX` | `ON`    |                       | Adds `d` (by default) to the name of any binary file in debug builds.                                                                                         |
 | `ENABLE_SYSTEM_GLM`    | `OFF`   |                       | Builds against a system-installed GLM library.                                                                                                                |
-| `ENABLE_LLVM`          | `OFF`   | `LLVM`                | Enables **highly experimental** LLVM JIT support. Will most probably not build, as the LLVM API changes frequently.                                           |
 | `ENABLE_CXX_INTERFACE` | `OFF`   |                       | Exports symbols for the `ProjectM` and `PCM` C++ classes and installs the additional the headers. Using the C++ interface is not recommended and unsupported. |
 
 ### Path options
@@ -454,6 +464,18 @@ Various other options for specific needs.
 | `CMAKE_INSTALL_BINDIR`     | `bin`                                  | Another way to specify the binary installation directory. Used as default value for `PROJECTM_BIN_DIR`.           |
 | `CMAKE_INSTALL_LIBDIR`     | `lib` or `lib64`                       | Another way to specify the library installation directory. Used as default value for `PROJECTM_LIB_DIR`.          |
 | `CMAKE_INSTALL_INCLUDEDIR` | `include`                              | Another way to specify the include file installation directory. Used as default value for `PROJECTM_INCLUDE_DIR`. |
+
+## Do not compile projectM as a CMake subproject
+
+Currently, the projectM repository cannot be built as a subproject in an existing CMake project, e.g. adding it
+via `add_subdirectory()`. While this may change in future releases, we currently recommend integrating it using one of
+those options:
+
+1. Build and install libprojectM separately, then add it via the standard `find_package()`/`CMAKE_PREFIX_PATH` method to
+   your project.
+2. Build libprojectM using CMake's [ExternalProject](https://cmake.org/cmake/help/latest/module/ExternalProject.html)
+   module. This method might be preferable if you need to build very specific versions of libprojectM or use
+   build-specific settings which would make pre-building and resolving the correct version an expensive task.
 
 ## Always perform out-of-tree builds!
 
@@ -616,5 +638,5 @@ add_executable(MyApp main.cpp)
 
 target_link_libraries(MyApp PRIVATE
         libprojectM::Playlist
-        )
+)
 ```

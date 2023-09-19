@@ -11,6 +11,22 @@ directly in a C application. Since there are many different programming language
 No operating system specific details like creating an OpenGL context are handled in this guide. libprojectM and its API
 are generally platform-agnostic and require the application to provide the rendering environment.
 
+## Preparing your application to render projectM visuals
+
+projectM uses OpenGL to render its visuals. As of version 4.1, it renders to the thread's current default framebuffer
+and native surface. Before initializing or rendering with projectM, the application must:
+
+- Create a native window/rendering surface using host OS APIs.
+- Initialize an OpenGL context and connect it to the window/surface.
+- Make the OpenGL context which should be used to render the projectM visuals current.
+- _Not_ use different threads to initialize projectM and call the `projectm_render_frame()` method.
+
+Since OpenGL initialization is highly OS- and application-dependent, projectM will not perform any of those operations.
+Since implementing with the OS-native APIs directly is often very complicated, using a wrapper library such
+as [GLFW](https://www.glfw.org/) or [SDL](https://www.libsdl.org/) if highly recommended. Both libraries provide plenty
+of examples on how to create OpenGL contexts. [Qt](https://www.qt.io/) can also create OpenGL sufaces, but additional
+care must be taken to use the proper rendering backend.
+
 ## Adding libprojectM to your application
 
 The recommended way to integrate projectM into your application is by building libprojectM as a static or shared library
@@ -44,16 +60,16 @@ find the libprojectM package and then link the correct library target to your ex
 # After the project() command.
 # In the case projectM is optional in your build, leave out the REQUIRED.
 # If you need a specific libprojectM version, you can specify it after the package name,
-find_package(libprojectM REQUIRED)
+find_package(projectM4 REQUIRED)
 
 add_executable(MyApp
         main.cpp
-        )
+)
 
 target_link_libraries(MyApp
         PRIVATE
         libprojectM::projectM
-        )
+)
 ```
 
 That's all. If CMake finds libprojectM, it'll link the correct library and also add any required include dirs and
@@ -68,6 +84,9 @@ cmake -S /path/to/source \
 ```
 
 If libprojectM is installed in a standard path your toolchain is configured to look into, you won't need it.
+
+To add other dependencies in non-standard search paths, append them to `CMAKE_PREFIX_PATH` separated by semicolons. If
+any path contains a space, put quotes around the paths.
 
 #### Using pkgconfig for other build systems
 
@@ -124,7 +143,7 @@ before calling any projectM functions.
 First, include the API header and create a new projectM instance:
 
 ```c
-#include <libprojectM/projectM.h>
+#include <projectM-4/projectM.h>
 
 /* In your setup code: */
 
@@ -227,7 +246,7 @@ byte (`unsigned char*`) buffer:
 /* audio_data is passed in float/2ch format */
 void add_audio_to_projectm(const unsigned char* audio_data, unsigned int length)
 {
-    projectm_pcm_add_float(projectMHandle, (const float*)audio_data, length / sizeof(float), 2 /* channels */);
+projectm_pcm_add_float(projectMHandle, (const float*)audio_data, length / sizeof(float), 2 /* channels */);
 }
 ```
 
@@ -246,7 +265,31 @@ also no longer receive the calls after connecting a playlist. A playlist can be 
 another playlist, or setting the `preset_switch_requested` and `preset_switch_failed` callbacks in the projectM instance
 to a different pointers.
 
-Remember to link the `libprojectM::Playlist` CMake target to the application to prevent undefined symbol errors.
+To add the playlist library and include paths, change the `find_package()` call in your `CMakeLists.txt` to the
+following and remember to link the `libprojectM::playlist` CMake target to the application to prevent undefined symbol
+errors:
+
+```cmake
+find_package(projectM4 REQUIRED COMPONENTS Playlist)
+```
+
+...
+
+```cmake
+target_link_libraries(MyApp
+        PRIVATE
+        libprojectM::playlist
+)
+```
+
+The core projecTM library will be linked automatically as a dependency. You can now include the playlist header, create
+an instance after initializing projectM and fill it with presets:
+
+```c
+#include <projectM-4/playlist.h>
+```
+
+...
 
 ```c
 /* Create a projectM playlist and immediately connect it to the projectM instance */
@@ -259,13 +302,15 @@ projectm_playlist_add_path(playlistHandle, "/path/to/presets", true. false);
 projectm_playlist_set_shuffle(playlistHandle, true);
 projectm_playlist_play_next(playlistHandle, true);
 
-/* Create another, unconnnected projectM playlist */
+/* Create another, unconnected projectM playlist */
 projectm_playlist_handle playlistHandleUnconnected = projectm_playlist_create(NULL);
 
 /* Swap playlists */
 projectm_playlist_connect(playlistHandleUnconnected, projectMHandle);
 projectm_playlist_connect(playlistHandle, NULL);
 ```
+
+Implement and register the callbacks defined in the `playlist.h` file to react to preset switches and failures.
 
 #### Audio data caveats
 
@@ -292,10 +337,69 @@ Now that the application is able to render visualizations with projectM, it shou
 additional features like adding presets, properly setting the different options projectM supports and handling user
 input as required.
 
-A good further reading is the [API reference](API-Reference) and looking at the available members in
-the `projectm_settings` structure.
-
 projectM also supports loading presets from a text buffer instead of local files. This is useful if the preset contents
 aren't stored locally, but streamed/loaded from other sources like the network or ZIP files. Use
 the `projectm_load_preset_data()` instead of `projectm_load_preset_file()` to pass in the preset data. For now, preset
 data is assumed to be in Milkdrop preset format.
+
+## Frequently asked questions
+
+Here are a few questions we get asked frequently on GitHub and Discord, regarding projectM integration into
+applications. _This Q&A section is valid for projectM release 4.1._
+
+### How do I build projectM?
+
+Please see the [build documentation](Building-libprojectM). You may also be able to find projectM binaries (or build
+scripts) in other package managers of your preferred language/ecosystem and use those instead of building projectM
+yourself.
+
+### I don't know how to use (or don't want to/cannot use) CMake. Is there an alternative?
+
+Since version 4.0, projectM's build system is based on CMake. It takes care of all build checks, creating the native
+build system files (e.g. Makefiles) and also installs the compiled libraries along with the include files. this means at
+least to build projectM, you'll need CMake. It is of course possible to build projectM in your preferred build system,
+but you need to port the build yourself and then maintain it. The projectM team won't be able to support in this case.
+
+To integrate projectM into your own application, it is _recommended_ to use CMake, but it's not mandatory. On UNIX-based
+systems, the projectM install dir will also contain PkgConfig (.pc) files which can be used to find and link projectM,
+for example with GNU autotools-based (M4) builds. To use libprojectM in any other build system, you have to do the
+integration yourself, e.g. write the proper detection scripts or add the correct include/library paths, compiler and
+linker flags to your project. In this case, make sure to check for any changes between projectM releases.
+
+### Is it possible to render presets at a slower/higher speed?
+
+Preset rendering speed is influenced mainly by the preset code itself. How each value is incremented between frames
+depends on how the preset author wrote the code, so except for changing the frame rate, there's no way to change
+preset "speeds". Additionally, projectM keeps an internal timer which is based on the system time and provides the
+value to presets, so authors can also use this time value to pace their calculations. The time passed to presets can
+currently not be modified from the outside, and will always reflect the time passed since starting projectM or the
+preset. This means rendering presets at a different real framerate than the target one (e.g. rendering at 30 FPS into
+a move clip while targeting 60 FPS video framerate) will make some presets run faster or slower.
+
+The projectM team is planning to add an API method to provide the timer value from the outside, replacing the system
+time entirely. This will enable presets render at a targeted frame rate, no matter how fast or slow the actual
+render/encode process is in real time.
+
+### Is it possible to record other application's audio output on macOS?
+
+Sadly, no. MacOS heavily restricts audio recording and only allows applications to record from external sources the user
+has allowed the application to use, like a microphone, line-in jacket or a USB sound card.
+
+Users can install additional kernel drivers to record application audio and then loop it back using a virtual recording
+device. These drivers aren't free though and since Apple is currently deprecating all user-space kernel extensions, this
+loophole will probably be entirely unavailable in a future macOS release.
+
+### Does projectM run on the Raspberry Pi?
+
+On some, sort of - projectM requires the OpenGL ES 3.0 standard on embedded platforms like the Pi or smartphones. Due to
+hardware and software limitations, projectM will only run at decent speeds on at least a Raspberry Pi 4. The Pi 3 may be
+able to run projectM, but the actual frame rate will not be inside a useful range.
+
+Even on the Raspberry Pi 4, some precautions need to be taken to get a decent frame rate:
+
+- Render in 720p at most, then scale the image to the native resolution.
+- Reduce the per-vertex mesh resolution to a small value, like 48x32, which is Milkdrop's default.
+- Pick only presets without shaders (those without any `warp_` and `comp_` lines), or test each preset for shader
+  performance.
+- Don't use CPU-heavy presets with complex math calculations. This one is hard to tell from just looking at the milk
+  file, so as with shaders, testing presets is key.
