@@ -37,6 +37,14 @@ projectM still has some rendering and compatibility issues in comparison to the 
 have [a guide listing all currently known differences and issues](Milkdrop-Compatibility), so please read this before
 opening a new bug report.
 
+## Guides for presets and other user-provided content
+
+If you're looking into authoring your own presets, editing existing ones or tampering with preset transitions in
+projectM, you'll find some information here:
+
+- [Ryan Geiss' preset authoring guide](https://www.geisswerks.com/milkdrop/milkdrop_preset_authoring.html)
+- [Writing projectM transition shaders](Preset-Transition-Shaders)
+
 ## Integrating projectM into applications
 
 If you are a developer and want to use projectM in your own application or project, that's great! Below you will find
