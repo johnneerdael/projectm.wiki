@@ -376,9 +376,22 @@ currently not be modified from the outside, and will always reflect the time pas
 preset. This means rendering presets at a different real framerate than the target one (e.g. rendering at 30 FPS into
 a move clip while targeting 60 FPS video framerate) will make some presets run faster or slower.
 
-The projectM team is planning to add an API method to provide the timer value from the outside, replacing the system
-time entirely. This will enable presets render at a targeted frame rate, no matter how fast or slow the actual
+The projectM team has added an API method in version 4.2 to provide the time value from the outside, replacing the
+system time entirely. This enables presets render at a targeted frame rate, no matter how fast or slow the actual
 render/encode process is in real time.
+
+### Can I run multiple projectM instances in a single application?
+
+This is absolutely possible. There are a few caveats due to OpenGL restrictions which have to be considered though:
+
+- All projectM function calls must be done from the _same thread_ used to create the OpenGL context and creating the
+  projectM instance.
+- When using multiple OpenGL contexts, e.g. when rendering to multiple windows, always make sure to activate ("make
+  current") the correct OpenGL context for the projectM handle passed to the respective projectM API function call.
+
+When using multiple, unrelated GL contexts, each context/projectM instance can run in a separate thread. projectM only
+uses very few statically allocated objects, which are all considered to be thread-safe. All API calls are fully
+reentrant.
 
 ### Is it possible to record other application's audio output on macOS?
 
