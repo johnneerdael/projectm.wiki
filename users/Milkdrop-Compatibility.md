@@ -198,3 +198,21 @@ in superfast movement, much more scaling of waves and shapes on beats as intende
 #### Related issues
 
 - [#708 Beat detection values (bass, mid, treb + _att variants) are too high.](https://github.com/projectM-visualizer/projectm/issues/708)
+
+## User Sprites
+
+As of version 4.2, libprojectM supports rendering of Milkdrop user sprites.
+
+There are two key differences to how Milkdrop parses and displays sprites:
+
+1. The projectM sprite API only takes a single sprite as code in the API function. Applications using projectM therefore
+   must read any pre-existing sprites INI file and split it up using the `[imgNN]` section headers. Passing the actual
+   section header is supported, but completely optional as it is ignored by projectM.
+2. projectM does not support color keys with blend mode 4. Color keyed textures is a feature solely supported by
+   DirectX. As projectM uses OpenGL, reimplementing this feature wasn't worth the effort. Instead, blend mode 4 in
+   projectM will use the texture alpha channel for transparency. This is even superior to color keying as it allows
+   smooth transparency gradients.
+
+In future releases, additional sprite types might be supported. The API expects a type string to determine the sprite
+variant, with `milkdrop` currently being the only supported type. Trying to show a sprite with an unknown type name will
+simply be ignored by the library, not causing any issues except for the sprite not being displayed.
