@@ -63,12 +63,12 @@ find the libprojectM package and then link the correct library target to your ex
 find_package(projectM4 REQUIRED)
 
 add_executable(MyApp
-        main.cpp
+    main.cpp
 )
 
 target_link_libraries(MyApp
-        PRIVATE
-        libprojectM::projectM
+    PRIVATE
+    libprojectM::projectM
 )
 ```
 
@@ -277,8 +277,8 @@ find_package(projectM4 REQUIRED COMPONENTS Playlist)
 
 ```cmake
 target_link_libraries(MyApp
-        PRIVATE
-        libprojectM::playlist
+    PRIVATE
+    libprojectM::playlist
 )
 ```
 
@@ -311,6 +311,11 @@ projectm_playlist_connect(playlistHandle, NULL);
 ```
 
 Implement and register the callbacks defined in the `playlist.h` file to react to preset switches and failures.
+
+:bangbang: Make sure to not overwrite the preset switch callbacks provided by the projectM core library (`callbacks.h`),
+as doing so will prevent the playlist manager from switching presets. If your application needs to temporarily receive
+these callbacks, make sure to call `projectm_playlist_connect()` again to reconnect the playlist manager to the projectM
+instance.
 
 #### Audio data caveats
 
