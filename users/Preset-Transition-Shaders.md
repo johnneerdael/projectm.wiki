@@ -30,7 +30,7 @@ projectM uses GLSL shaders for all its rendering (preset HLSL code is transpiled
 naturally also written in that language. To maximize compatibility, projectM uses GLSL 3.30 (via OpenGL Core Profile 3.3
 or OpenGL ES 3.x).
 
-The actual shader files only need to contain the acutal "user" code, e.g. at least the `mainImage()` function,
+The actual shader files only need to contain the actual "user" code, e.g. at least the `mainImage()` function,
 additional functions and #defines as needed. projectM will prepend a header, including the GLSL `#version` header
 appropriate for the current implementation, shader inputs and outputs, additional uniforms with useful data (see below)
 and some convenience definitions, plus the actual shader `main()`function.
