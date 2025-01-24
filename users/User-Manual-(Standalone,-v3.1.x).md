@@ -68,7 +68,7 @@ On Windows, you will find projectM's configuration file ` config.inp` in the fol
 - Future releases (4.0+): `%APPDATA%\projectM\ `
 
 Chances are high neither the directory nor the `config.inp` file exist. In this case, create the directory and
-copy [this template](/files/config.inp) into it.
+copy [this template](https://github.com/projectM-visualizer/projectm/wiki/files/config.inp) into it.
 
 ### Linux and macOS
 
@@ -80,7 +80,7 @@ following terminal command:
 mkdir ~/.projectM
 ```
 
-If the configuration file is not already there, you can download and copy [this template](/files/config.inp) into it.
+If the configuration file is not already there, you can download and copy [this template](https://github.com/projectM-visualizer/projectm/wiki/files/config.inp) into it.
 
 ## Hotkey reference
 
