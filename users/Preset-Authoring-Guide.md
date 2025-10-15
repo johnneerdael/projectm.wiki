@@ -73,91 +73,101 @@ create a greyscale wave).
 
 Here is a full list of the variables available for writing per-frame equations:
 
-NAME WRITABLE? RANGE DESCRIPTION
-----       ---------  -----  -----------                                                                   
-zoom yes    >0 controls inward/outward motion. 0.9=zoom out 10% per frame, 1.0=no zoom, 1.1=zoom in 10% zoomexp yes    >
-0 controls the curvature of the zoom; 1=normal rot yes controls the amount of rotation. 0=none, 0.1=slightly right,
--0.1=slightly clockwise, 0.1=CCW warp yes    >0 controls the magnitude of the warping; 0=none, 1=normal, 2=major
-warping... cx yes 0..1 controls where the center of rotation and stretching is, horizontally. 0=left, 0.5=center,
-1=right cy yes 0..1 controls where the center of rotation and stretching is, vertically. 0=top, 0.5=center, 1=bottom dx
-yes controls amount of constant horizontal motion; -0.01 = move left 1% per frame, 0=none, 0.01 = move right 1% dy yes
-controls amount of constant vertical motion; -0.01 = move up 1% per frame, 0=none, 0.01 = move down 1% sx yes    >0
-controls amount of constant horizontal stretching; 0.99=shrink 1%, 1=normal, 1.01=stretch 1%           
-sy yes    >0 controls amount of constant vertical stretching; 0.99=shrink 1%, 1=normal, 1.01=stretch 1%             
-wave_mode yes 0,1,2,3,4,5,6,7 controls which of the 8 types of waveform is drawn wave_x yes 0..1 position of the
-waveform: 0 = far left edge of screen, 0.5 = center, 1 = far right wave_y yes 0..1 position of the waveform: 0 = very
-bottom of screen, 0.5 = center, 1 = top wave_r yes 0..1 amount of red color in the wave (0..1), wave_g yes 0..1 amount
-of green color in the wave (0..1)    
-wave_b yes 0..1 amount of blue color in the wave (0..1)    
-wave_a yes 0..1 opacity of the wave (0..1) [0=transparent, 1=opaque]
-wave_mystery yes -1..1 what this parameter does is a mystery.  (honestly, though, this value does different things for
-each waveform; for example, it could control angle at which the waveform was drawn.)
-wave_usedots yes 0/1 if 1, the waveform is drawn as dots (instead of lines)
-wave_thick yes 0/1 if 1, the waveform's lines (or dots) are drawn with double thickness wave_additive yes 0/1 if 1, the
-wave is drawn additively, saturating the image at white wave_brighten yes 0/1 if 1, all 3 r/g/b colors will be scaled up
-until at least one reaches 1.0 ob_size yes 0..0.5 thickness of the outer border drawn at the edges of the screen every
-frame ob_r yes 0..1 amount of red color in the outer border ob_g yes 0..1 amount of green color in the outer border ob_b
-yes 0..1 amount of blue color in the outer border ob_a yes 0..1 opacity of the outer border (0=transparent, 1=opaque)
-ib_size yes 0..0.5 thickness of the inner border drawn at the edges of the screen every frame ib_r yes 0..1 amount of
-red color in the inner border                                   
-ib_g yes 0..1 amount of green color in the inner border                                 
-ib_b yes 0..1 amount of blue color in the inner border                                  
-ib_a yes 0..1 opacity of the inner border (0=transparent, 1=opaque)                     
-mv_r yes 0..1 amount of red color in the motion vectors mv_g yes 0..1 amount of green color in the motion vectors mv_b
-yes 0..1 amount of blue color in the motion vectors mv_a yes 0..1 opacity of the motion vectors (0=transparent,
-1=opaque)                     
-mv_x yes 0..64 the number of motion vectors in the X direction mv_y yes 0..48 the number of motion vectors in the Y
-direction mv_l yes 0..5 the length of the motion vectors (0=no trail, 1=normal, 2=double...)
-mv_dx yes -1..1 horizontal placement offset of the motion vectors mv_dy yes -1..1 vertical placement offset of the
-motion vectors decay yes 0..1 controls the eventual fade to black; 1=no fade, 0.9=strong fade, 0.98=recommended gamma
-yes    >0 controls display brightness; 1=normal, 2=double, 3=triple, etc. echo_zoom yes    >0 controls the size of the
-second graphics layer echo_alpha yes    >0 controls the opacity of the second graphics layer; 0=transparent (off),
-0.5=half-mix, 1=opaque echo_orient yes 0,1,2,3 selects an orientation for the second graphics layer. 0=normal, 1=flip on
-x, 2=flip on y, 3=flip on both darken_center yes 0/1 if 1, help keeps the image from getting too bright by continually
-dimming the center point wrap yes 0/1 sets whether or not screen elements can drift off of one side and onto the other
-invert yes 0/1 inverts the colors in the image brighten yes 0/1 brightens the darker parts of the image (nonlinear;
-square root filter)
-darken yes 0/1 darkens the brighter parts of the image (nonlinear; squaring filter)
-solarize yes 0/1 emphasizes mid-range colors monitor yes any set this value for debugging your preset code; if you hit
-the 'N' key, the value of 'monitor' will be posted in the upper-right corner of milkdrop. for example, setting "monitor
-= q3;" would let you keep an eye on q3's value.
+|Name|Writable?|Range|Description|
+|-|-|-|-|
+|zoom|yes|>0|controls inward/outward motion.  0.9=zoom out 10% per frame, 1.0=no zoom, 1.1=zoom in 10%|
+|zoomexp|yes|>0|controls the curvature of the zoom; 1=normal|
+|rot|yes||controls the amount of rotation.  0=none, 0.1=slightly right, -0.1=slightly clockwise, 0.1=CCW|
+|warp|yes|>0|controls the magnitude of the warping; 0=none, 1=normal, 2=major warping...|
+|cx|yes|0..1|controls where the center of rotation and stretching is, horizontally.  0=left, 0.5=center, 1=right|
+|cy|yes|0..1|controls where the center of rotation and stretching is, vertically.  0=top, 0.5=center, 1=bottom|
+|dx|yes||controls amount of constant horizontal motion; -0.01 = move left 1% per frame, 0=none, 0.01 = move right 1%|
+|dy|yes||controls amount of constant vertical motion; -0.01 = move up 1% per frame, 0=none, 0.01 = move down 1%|
+|sx|yes|>0|controls amount of constant horizontal stretching; 0.99=shrink 1%, 1=normal, 1.01=stretch 1%|
+|sy|yes|>0|controls amount of constant vertical stretching; 0.99=shrink 1%, 1=normal, 1.01=stretch 1%|
+|wave_mode|yes|0,1,2,3,4,5,6,7|controls which of the 8 types of waveform is drawn|
+|wave_x|yes|0..1|position of the waveform: 0 = far left edge of screen, 0.5 = center, 1 = far right|
+|wave_y|yes|0..1|position of the waveform: 0 = very bottom of screen, 0.5 = center, 1 = top|
+|wave_r|yes|0..1|amount of red color in the wave (0..1),|
+|wave_g|yes|0..1|amount of green color in the wave (0..1)|
+|wave_b|yes|0..1|amount of blue color in the wave (0..1)|
+|wave_a|yes|0..1|opacity of the wave (0..1) [0=transparent, 1=opaque]|
+|wave_mystery|yes|-1..1|what this parameter does is a mystery.  (honestly, though, this value does different things for each waveform; for example, it could control angle at which the waveform was drawn.)|
+|wave_usedots|yes|0/1|if 1, the waveform is drawn as dots (instead of lines)|
+|wave_thick|yes|0/1|if 1, the waveform's lines (or dots) are drawn with double thickness|
+|wave_additive|yes|0/1|if 1, the wave is drawn additively, saturating the image at white|
+|wave_brighten|yes|0/1|if 1, all 3 r/g/b colors will be scaled up until at least one reaches 1.0|
+|ob_size|yes|0..0.5|thickness of the outer border drawn at the edges of the screen every frame|
+|ob_r|yes|0..1|amount of red color in the outer border|
+|ob_g|yes|0..1|amount of green color in the outer border|
+|ob_b|yes|0..1|amount of blue color in the outer border|
+|ob_a|yes|0..1|opacity of the outer border (0=transparent, 1=opaque)|
+|ib_size|yes|0..0.5|thickness of the inner border drawn at the edges of the screen every frame|
+|ib_r|yes|0..1|amount of red color in the inner border|
+|ib_g|yes|0..1|amount of green color in the inner border|
+|ib_b|yes|0..1|amount of blue color in the inner border|
+|ib_a|yes|0..1|opacity of the inner border (0=transparent, 1=opaque)|
+|mv_r|yes|0..1|amount of red color in the motion vectors|
+|mv_g|yes|0..1|amount of green color in the motion vectors|
+|mv_b|yes|0..1|amount of blue color in the motion vectors|
+|mv_a|yes|0..1|opacity of the motion vectors (0=transparent, 1=opaque)|
+|mv_x|yes|0..64|the number of motion vectors in the X direction|
+|mv_y|yes|0..48|the number of motion vectors in the Y direction|
+|mv_l|yes|0..5|the length of the motion vectors (0=no trail, 1=normal, 2=double...)|
+|mv_dx|yes|-1..1|horizontal placement offset of the motion vectors|
+|mv_dy|yes|-1..1|vertical placement offset of the motion vectors|
+|decay|yes|0..1|controls the eventual fade to black; 1=no fade, 0.9=strong fade, 0.98=recommended|
+|gamma|yes|>0|controls display brightness; 1=normal, 2=double, 3=triple, etc.|
+|echo_zoom|yes|>0|controls the size of the second graphics layer|
+|echo_alpha|yes|>0|controls the opacity of the second graphics layer; 0=transparent (off), 0.5=half-mix, 1=opaque|
+|echo_orient|yes|0,1,2,3| selects an orientation for the second graphics layer.  0=normal, 1=flip on x, 2=flip on y, 3=flip on both|
+|darken_center|yes|0/1|if 1, help keeps the image from getting too bright by continually dimming the center point|
+|wrap|yes|0/1|sets whether or not screen elements can drift off of one side and onto the other|
+|invert|yes|0/1|inverts the colors in the image|
+|brighten|yes|0/1|brightens the darker parts of the image (nonlinear; square root filter)|
+|darken|yes|0/1|darkens the brighter parts of the image (nonlinear; squaring filter)|
+|solarize|yes|0/1|emphasizes mid-range colors|
+|monitor|yes|any|set this value for debugging your preset code; if you hit the 'N' key, the value of 'monitor' will be posted in the upper-right corner of milkdrop. For example, setting "monitor = q3;" would let you keep an eye on q3's value. This appears to not be implemented in projectM|
+|time|NO|>0|retrieves the current time, in seconds, since MilkDrop started running|
+|fps|NO|>0|retrieves the current framerate, in frames per second.|
+|frame|NO||retrieves the number of frames of animation elapsed since the program started|
+|progress|NO|0..1|progress through the current preset; if preset was just loaded, this is closer to 0; if preset is about to end, this is closer to 1. Note that if Scroll Lock is on, 'progress' will freeze!|
+|||||
+|bass|NO|>0|retrieves the current amount of bass.  1 is normal; below ~0.7 is quiet; above ~1.3 is loud bass|
+|mid|NO|>0|  -same, but for mids (middle frequencies)|
+|treb|NO|>0|  -same, but for treble (high) frequencies|
+|bass_att|NO|>0|retrieves an attenuated reading on the bass, meaning that it is damped in time and doesn't change so rapidly.|
+|mid_att|NO|>0|  -same, but for mids (middle frequencies)|
+|treb_att|NO|>0|  -same, but for treble (high) frequencies|
+|||||
+|meshx|NO|8-128|tells you the user's mesh size in the X direction.  always an integer value.|
+|meshy|NO|6-96|tells you the user's mesh size in the Y direction.  always an integer value.|
+|pixelsx|NO|16-4096| width of the viz window, in pixels.  If Canvas Stretch is on, this is the pre-stretched size.  (same as "texsize.x" for shaders)|
+|pixelsy|NO|16-4096| height of the viz window, in pixels.  If Canvas Stretch is on, this is the pre-stretched size.  (same as "texsize.y" for shaders)|
+|aspectx|NO|>0|multiply an x-coordinate by this to make the preset look the same at any aspect (window height:width) ratio.|
+||||  -value: if widescreen, 1; if window is tall, h/w.|
+|aspecty|NO|>0|multiply a y-coordinate by this to make the preset look the same at any aspect (window height:width) ratio.|
+||||  -value: if widescreen, w/h; if window is tall, 1.|
+|||||
+|blur1_min|yes|0..1|Normally these are set to 0 (min) and 1 (max).|
+|blur2_min|yes|0..1|You can clamp the values in the blur texture to a tighter|
+|blur3_min|yes|0..1|  range, though.|
+|blur1_max|yes|0..1|This will increase the precision in the blur textures,|
+|blur2_max|yes|0..1|  but you run the risk of clamping values to your min/max.|
+|blur3_max|yes|0..1|If you use the GetBlur1() .. GetBlur3() functions to sample|
+|blur1_edge_dark|en yes|0..1|  the blur texture, they will automatically "unpack" the values for you in the end!|
+|||||
+|q1|yes|any|} Used to carry values along a chain|
+|q2|yes|any|}  from the preset init code,|
+|q3|yes|any|}  to the preset per-frame code, then on|
+|q4|yes|any|}    to the preset per-vertex code;|
+|q5|yes|any|}    or to the custom shape per-frame code,|
+|q6|yes|any|}    or to the custom wave per-frame code,|
+|q7|yes|any|}      then to the custom wave per-vertex code;|
+|...|||}    or to the [pixel] shader code.|
+|q31|yes|any|} [Click here to see a diagram for the Q vars](https://www.geisswerks.com/milkdrop/q_vars.gif).|
+|q32|yes|any|}|
 
-time NO     >0 retrieves the current time, in seconds, since MilkDrop started running fps NO     >0 retrieves the
-current framerate, in frames per second. frame NO retrieves the number of frames of animation elapsed since the program
-started progress NO 0..1 progress through the current preset; if preset was just loaded, this is closer to 0; if preset
-is about to end, this is closer to 1. -note that if Scroll Lock is on, 'progress' will freeze!
-
-bass NO     >0 retrieves the current amount of bass. 1 is normal; below ~0.7 is quiet; above ~1.3 is loud bass mid
-NO     >0 -same, but for mids (middle frequencies)
-treb NO     >0 -same, but for treble (high) frequencies bass_att NO     >0 retrieves an attenuated reading on the bass,
-meaning that it is damped in time and doesn't change so rapidly. mid_att NO     >0 -same, but for mids (middle
-frequencies)
-treb_att NO     >0 -same, but for treble (high) frequencies
-
-meshx NO 8-128 tells you the user's mesh size in the X direction. always an integer value. meshy NO 6-96 tells you the
-user's mesh size in the Y direction. always an integer value. pixelsx NO 16-4096 width of the viz window, in pixels. If
-Canvas Stretch is on, this is the pre-stretched size.  (same as "texsize.x" for shaders)
-pixelsy NO 16-4096 height of the viz window, in pixels. If Canvas Stretch is on, this is the pre-stretched size.  (same
-as "texsize.y" for shaders)
-aspectx NO     >0 multiply an x-coordinate by this to make the preset look the same at any aspect (window height:width)
-ratio. -value: if widescreen, 1; if window is tall, h/w. aspecty NO     >0 multiply a y-coordinate by this to make the
-preset look the same at any aspect (window height:width) ratio. -value: if widescreen, w/h; if window is tall, 1.
-
-blur1_min yes 0..1 Normally these are set to 0 (min) and 1 (max). blur2_min yes 0..1 You can clamp the values in the
-blur texture to a tighter blur3_min yes 0..1 range, though.  
-blur1_max yes 0..1 This will increase the precision in the blur textures, blur2_max yes 0..1 but you run the risk of
-clamping values to your min/max. blur3_max yes 0..1 If you use the GetBlur1() .. GetBlur3() functions to sample
-blur1_edge_darken yes 0..1 the blur texture, they will automatically "unpack" the values for you in the end!
-
-q1 yes any } Used to carry values along a chain                                         
-q2 yes any } from the preset init code,                                                
-q3 yes any } to the preset per-frame code, then on                                     
-q4 yes any } to the preset per-vertex code;                                          
-q5 yes any } or to the custom shape per-frame code,                                  
-q6 yes any } or to the custom wave per-frame code,                                   
-q7 yes any } then to the custom wave per-vertex code;                              
-... } or to the [pixel] shader code.                                          
-q31 yes any } Click here to see a diagram for the Q vars. q32 yes any }
 
 Some of the variables are read-only, meaning that you shouldn't change their values them through the equations. You can;
 it won't stop you; but the results are unpredictable.
@@ -200,61 +210,54 @@ above code, the image will be zoomed into 10% more at the edges of the screen th
 The per-vertex equations are really just like the per-frame equations, except for a variables. The following variables
 are available exclusively to per-vertex equations (and not to per-frame equations):
 
-NAME WRITEABLE? RANGE DESCRIPTION
-----   ---------- -----    -----------                                                                   
-x NO 0..1 retrieves the x-position of the current pixel. At the very left edge of the screen this would be 0; in the
-middle, 0.5; and at the right, 1.   
-y NO 0..1 retrieves the y-position of the current pixel. At the very top edge of the screen this would be 0; in the
-middle, 0.5; and at the bottom, 1.   
-rad NO 0..1 retrives the distance of the pixel from the center of the screen. At the center of the screen this will be
-zero, and at the corners, 1.  
-(The middle of the edges will be 0.707 (half of the square root of 2). ang NO 0..6.28 retrieves the angle of the current
-pixel, with respect to the center of the screen.  
-If the point is to the right of the center, this is zero; above it, it is PI/2 (1.57); to the left, it is PI (3.14); and
-below, it is 4.71 (PI*3/2).  
-If it is just a dab below being directly to the right of the center of the screen, the value will approach 6.28 (PI*2)
-.  
-(note: this is simply the arctangent of y over x, precomputed for you.)
-
-zoom yes    >0 controls inward/outward motion. 0.9=zoom out 10% per frame, 1.0=no zoom, 1.1=zoom in 10% zoomexp yes    >
-0 controls the curvature of the zoom; 1=normal rot yes controls the amount of rotation. 0=none, 0.1=slightly right,
--0.1=slightly clockwise, 0.1=CCW warp yes    >0 controls the magnitude of the warping; 0=none, 1=normal, 2=major
-warping... cx yes 0..1 controls where the center of rotation and stretching is, horizontally. 0=left, 0.5=center,
-1=right cy yes 0..1 controls where the center of rotation and stretching is, vertically. 0=top, 0.5=center, 1=bottom dx
-yes controls amount of constant horizontal motion; -0.01 = move left 1% per frame, 0=none, 0.01 = move right 1% dy yes
-controls amount of constant vertical motion; -0.01 = move up 1% per frame, 0=none, 0.01 = move down 1% sx yes    >0
-controls amount of constant horizontal stretching; 0.99=shrink 1%, 1=normal, 1.01=stretch 1%           
-sy yes    >0 controls amount of constant vertical stretching; 0.99=shrink 1%, 1=normal, 1.01=stretch 1%
-
-time NO     >0 retrieves the current time, in seconds, since MilkDrop started running fps NO     >0 retrieves the
-current framerate, in frames per second. frame NO retrieves the number of frames of animation elapsed since the program
-started progress NO 0..1 progress through the current preset; if preset was just loaded, this is closer to 0; if preset
-is about to end, this is closer to 1. -note that if Scroll Lock is on, 'progress' will freeze!
-
-bass NO     >0 retrieves the current amount of bass. 1 is normal; below ~0.7 is quiet; above ~1.3 is loud bass mid
-NO     >0 -same, but for mids (middle frequencies)
-treb NO     >0 -same, but for treble (high) frequencies bass_att NO     >0 retrieves an attenuated reading on the bass,
-meaning that it is damped in time and doesn't change so rapidly. mid_att NO     >0 -same, but for mids (middle
-frequencies)
-treb_att NO     >0 -same, but for treble (high) frequencies
-
-meshx NO 8-192 tells you the user's mesh size in the X direction. always an integer value. meshy NO 6-144 tells you the
-user's mesh size in the Y direction. always an integer value. pixelsx NO 16-4096 width of the viz window, in pixels. If
-Canvas Stretch is on, this is the pre-stretched size.  (same as "texsize.x" for shaders)
-pixelsy NO 16-4096 height of the viz window, in pixels. If Canvas Stretch is on, this is the pre-stretched size.  (same
-as "texsize.y" for shaders)
-aspectx NO     >0 multiply an x-coordinate by this to make the preset look the same at any aspect (window height:width)
-ratio. -value: if widescreen, 1; if window is tall, h/w. aspecty NO     >0 multiply a y-coordinate by this to make the
-preset look the same at any aspect (window height:width) ratio. -value: if widescreen, w/h; if window is tall, 1.
-
-q1 yes any } Used to carry values along a chain           
-q2 yes any } from the preset init code,                        
-q3 yes any } to the preset per-frame code, then on             
-q4 yes any } to the preset per-vertex code;            
-q5 yes any } or to the custom shape per-frame code,          
-q6 yes any } or to the custom wave per-frame code,      
-q7 yes any } then to the custom wave per-vertex code; ... } or to the [pixel] shader code.            
-q31 yes any } Click here to see a diagram for the Q vars. q32 yes any }
+|Name|Writeable?|Range|Description|
+|-|-|-|-|
+|x|NO|0..1|retrieves the x-position of the current pixel. At the very left edge of the screen this would be 0; in the middle, 0.5; and at the right, 1.|
+|y|NO|0..1|retrieves the y-position of the current pixel. At the very top edge of the screen this would be 0; in the middle, 0.5; and at the bottom, 1.|
+|rad|NO|0..1|retrives the distance of the pixel from the center of the screen. At the center of the screen this will be zero, and at the corners, 1. (The middle of the edges will be 0.707 (half of the square root of 2).|
+|ang|NO|0..6.28|retrieves the angle of the current pixel, with respect to the center of the screen. If the point is to the right of the center, this is zero; above it, it is PI/2 (1.57); to the left, it is PI (3.14); and below, it is 4.71 (PI*3/2). If it is just a dab below being directly to the right of the center of the screen, the value will approach 6.28 (PI*2). (note: this is simply the arctangent of y over x, precomputed for you.)|
+|zoom|yes|>0|controls inward/outward motion. 0.9=zoom out 10% per frame, 1.0=no zoom, 1.1=zoom in 10%|
+|zoomexp|yes|>0|controls the curvature of the zoom; 1=normal|
+|rot|yes||controls the amount of rotation. 0=none, 0.1=slightly right, -0.1=slightly clockwise, 0.1=CCW|
+|warp|yes|>0|controls the magnitude of the warping; 0=none, 1=normal, 2=major warping...|
+|cx|yes|0..1|controls where the center of rotation and stretching is, horizontally. 0=left, 0.5=center, 1=right|
+|cy|yes|0..1|controls where the center of rotation and stretching is, vertically. 0=top, 0.5=center, 1=bottom|
+|dx|yes||controls amount of constant horizontal motion; -0.01 = move left 1% per frame, 0=none, 0.01 = move right 1%|
+|dy|yes||controls amount of constant vertical motion; -0.01 = move up 1% per frame, 0=none, 0.01 = move down 1%|
+|sx|yes|>0|controls amount of constant horizontal stretching; 0.99=shrink 1%, 1=normal, 1.01=stretch 1%|
+|sy|yes|>0|controls amount of constant vertical stretching; 0.99=shrink 1%, 1=normal, 1.01=stretch 1%|
+|||||
+|time|NO|>0|retrieves the current time, in seconds, since MilkDrop started running|
+|fps|NO|>0|retrieves the current framerate, in frames per second.|
+|frame|NO||retrieves the number of frames of animation elapsed since the program started|
+|progress|NO|0..1|progress through the current preset; if preset was just loaded, this is closer to 0; if preset is about to end, this is closer to 1. Note that if Scroll Lock is on, 'progress' will freeze!|
+|||||
+|bass|NO|>0|retrieves the current amount of bass. 1 is normal; below ~0.7 is quiet; above ~1.3 is loud bass|
+|mid|NO|>0|-same, but for mids (middle frequencies)|
+|treb|NO|>0|-same, but for treble (high) frequencies|
+|bass_att|NO|>0|retrieves an attenuated reading on the bass, meaning that it is damped in time and doesn't change so rapidly.|
+|mid_att|NO|>0|-same, but for mids (middle frequencies)|
+|treb_att|NO|>0|-same, but for treble (high) frequencies|
+|||||
+|meshx|NO|8-192|tells you the user's mesh size in the X direction. always an integer value.|
+|meshy|NO|6-144|tells you the user's mesh size in the Y direction. always an integer value.|
+|pixelsx|NO|16-4096|width of the viz window, in pixels. If Canvas Stretch is on, this is the pre-stretched size. (same as "texsize.x" for shaders)|
+|pixelsy|NO|16-4096|height of the viz window, in pixels. If Canvas Stretch is on, this is the pre-stretched size. (same as "texsize.y" for shaders)|
+|aspectx|NO|>0|multiply an x-coordinate by this to make the preset look the same at any aspect (window height:width) ratio.|
+||||-value: if widescreen, 1; if window is tall, h/w.|
+|aspecty|NO|>0|multiply a y-coordinate by this to make the preset look the same at any aspect (window height:width) ratio.|
+||||-value: if widescreen, w/h; if window is tall, 1.|
+|||||
+|q1|yes|any|} Used to carry values along a chain|
+|q2|yes|any|} from the preset init code,|
+|q3|yes|any|} to the preset per-frame code, then on|
+|q4|yes|any|} to the preset per-vertex code;|
+|q5|yes|any|} or to the custom shape per-frame code,|
+|q6|yes|any|} or to the custom wave per-frame code,|
+|q7|yes|any|} then to the custom wave per-vertex code;|
+|...|||} or to the [pixel] shader code.|
+|q31|yes|any|} Click here to see a diagram for the Q vars.|
+|q32|yes|any|}|
 
 The main reason for distinction between per-frame and per-vertex equations is simple: SPEED. If you have a per-vertex
 equation that doesn't make use of the x, y, rad, or ang variables, then there's no reason for it to be executed
@@ -846,54 +849,46 @@ Unless otherwise noted, these instructions all work on float, float2, float3, or
 
 math operations
 ---------------
-abs(a)        Absolute value. Returns max(a, -a). frac(a)       Fractional value. Returns (a - (int)a).  (the part after
-the decimal)
-floor(a)      Floor. Returns ((int)a).  (the part before the decimal)
-Only works on single floats. saturate(a)   Clamps a to the [0..1] range. Often FREE (costs no extra instructions). max(
-a,b)      Returns the greater of each component between a and b. min(a,b)      Returns the lesser of each component
-between a and b. sqrt(a)       Returns square root of input(s). Input should be >= 0. Output always positive. pow(a,b)
-Returns a^b. b can be same type as a, or just a scalar (single float). exp(a)        Returns 2^a. log(a)        Returns
-log2(a). lerp(a,b,c)   Linear interpolate... blends from a to b based on the value of c[0..1].
-(Or extrapolates, if c is outside [0..1] range.)
-a and b must be same type; can can be that same type, or just float. Returns a + c*(b-a). Return type is same as a and
-b. dot(a,b)      Dot product. All versions return A SINGLE FLOAT. dot(float a, float b) returns a+b. dot(float2 a,
-float2 b) returns a.x*b.x + a.y*b.y. dot(float3 a, float3 b) returns a.x*b.x + a.y*b.y + a.z*b.z. dot(float4 a, float4
-b) returns a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w. lum(a)        Converts a color (float3) to greyscale, or "luminance",
-for the human eye. Returns dot(a, float3(0.32,0.49,0.29)). Tip: oversaturate a color using "col = lerp(lum(col), col, 2)
-;"
-length(a)     Input is float2, float3, or float4 vector; returns the length of the vector. Returns sqrt(
-normalize(a)  Input is float2, float3, or float4 vector; normalizes it to unit length (1.0). Returns a / length(a).
+|Function|Description|
+|-|-|
+|abs(a)|Absolute value.  Returns max(a, -a).|
+|frac(a)|Fractional value.  Returns (a - (int)a).  (the part after the decimal)|
+|floor(a)|Floor.  Returns ((int)a).  (the part before the decimal)<br>Only works on single floats.|
+|saturate(a)|Clamps a to the [0..1] range.  Often FREE (costs no extra instructions).|
+|max(a,b)|Returns the greater of each component between a and b.|
+|min(a,b)|Returns the lesser of each component between a and b.|
+|sqrt(a)|Returns square root of input(s).  Input should be >= 0.  Output always positive.|
+|pow(a,b)|Returns a^b.  b can be same type as a, or just a scalar (single float).|
+|exp(a)|Returns 2^a.|
+|log(a)|Returns log2(a).|
+|lerp(a,b,c)|Linear interpolate... blends from a to b based on the value of c[0..1].<br>(Or extrapolates, if c is outside [0..1] range.<br>a and b must be same type; can can be that same type, or just float.<br>Returns a + c*(b-a).  Return type is same as a and b.|
+|dot(a,b)|Dot product.  All versions return A SINGLE FLOAT.<br> dot(float  a, float  b) returns a+b.<br>dot(float2 a, float2 b) returns a.x*b.x + a.y*b.y.<br>dot(float3 a, float3 b) returns a.x*b.x + a.y*b.y + a.z*b.z.<br>dot(float4 a, float4 b) returns a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w.|
+|lum(a)|Converts a color (float3) to greyscale, or "luminance", for the human eye.<br>Returns dot(a, float3(0.32,0.49,0.29)).<br>Tip: oversaturate a color using "col = lerp(lum(col), col, 2);"|
+|length(a)|Input is float2, float3, or float4 vector; returns the length of the vector.<br>Returns sqrt(|
+|normalize(a)|Input is float2, float3, or float4 vector; normalizes it to unit length (1.0).<br>Returns a / length(a).|
 
 texture operations
 ------------------
-tex2D(sampler_name, uv)  
-Samples a 2D texture at the coordinates 'uv', where UV is a float2. Returns a float4 (r,g,b,alpha).
-
-tex3D(sampler_name, uvw)  
-Samples a volume (3D) texture at the coordinates 'uvw', where UVW is a float3. You could use this to sample a built-in "
-noise volume" or a volume texture from a .DDS texture (that holds a 3D texture). Returns a float4 (r,g,b,alpha).
-
-GetBlur1(uv)  Samples a slightly-blurred version of the main texture
-(internal canvas). Input is float2; outputs (returns) a float3. GetBlur2(uv)  Samples a more-blurred version. GetBlur3(
-uv)  Samples a very blurry version.
-
+|function|description|
+|-|-|
+|tex2D(sampler_name, uv)|Samples a 2D texture at the coordinates 'uv', where UV is a float2.<br>Returns a float4 (r,g,b,alpha).|
+|tex3D(sampler_name, uvw)|Samples a volume (3D) texture at the coordinates 'uvw', where UVW is a float3.<br>You could use this to sample a built-in "noise volume" or a volume texture from a .DDS texture (that holds a 3D texture).<br>Returns a float4 (r,g,b,alpha).|
+|GetBlur1(uv)|Samples a slightly-blurred version of the main texture (internal canvas).  Input is float2; outputs (returns) a float3.
+|GetBlur2(uv)|Samples a more-blurred version.|
+|GetBlur3(uv)|Samples a very blurry version.|
 
 mega-slow operations
 --------------------
-sin(a)        Returns cos(a), where a is in radians. Output is in -1..1 range. SLOW - use with care. cos(a)
-Returns sin(a), where a is in radians. Output is in -1..1 range. SLOW - use with care. atan2(y,x)    Returns the
-arctangent of y/x. In english, this means that if you give it a Y and X coordinate (with the origin at zero), it will
-tell you the angle you are at, with respect to the origin. The signs of x and y are used to determine the quadrant of
-the return values in the range
-[-pi, pi]. atan2 is well-defined for every point other than the origin. You basically always want to use it like this:
-float2 uv2 = (uv-0.5)*aspect.xy; // widescreen- or 4:3-friendly float ang = atan2(uv2.y,uv2.x); SLOW - use with care.
-mul(a,b)      Multiplies a vector and a matrix together. You can treat the matrix as row-major or column-major based on
-whether you do mul(vec,mat)
-or mul(mat,vec). cross(a,b)    Cross product. Returns (a.yzx*b.zxy - a.zxy*b.yzx).  
-Input and output must be float3's. Slow - use with care. if (a == b)   'If' blocks work in pixel shaders, although they
-can be very slow; { the full code is always executed, whether the branch is taken or not. ... You can use the equality
-operator, == (note the two equals signs!
-} very important!) or the >, >=, <, or <= comparators. else { ... }
+
+|function|description|
+|-|-|
+|sin(a)|Returns cos(a), where a is in radians.  Output is in -1..1 range.<br>SLOW - use with care.|
+|cos(a)|Returns sin(a), where a is in radians.  Output is in -1..1 range.<br>SLOW - use with care.|
+|atan2(y,x)|Returns the arctangent of y/x.  In english, this means that if you give it a Y and X coordinate (with the origin at zero), it will tell you the angle you are at, with respect to the origin.  The signs of x and y are used to determine the quadrant of the return values in the range [-pi, pi].  atan2 is well-defined for every point other than the origin.<br>You basically always want to use it like this:<br>float2 uv2 = (uv-0.5)*aspect.xy;  // widescreen- or 4:3-friendly<br>float ang = atan2(uv2.y,uv2.x);<br>SLOW - use with care.|
+|mul(a,b)|Multiplies a vector and a matrix together.  You can treat the matrix as row-major or column-major based on whether you do mul(vec,mat) or mul(mat,vec).|
+|cross(a,b)|Cross product.  Returns (a.yzx*b.zxy - a.zxy*b.yzx). Input and output must be float3's.<br>Slow - use with care.|
+|if (a == b) {<br> ...<br>} else {<br> ...<br>}|'If' blocks work in pixel shaders, although they can be very slow; the full code is always executed, whether the branch is taken or not.<br>You can use the equality operator, == (note the two equals signs! very important!) or the >, >=, <, or <= comparators.|
+
 
 Keep in mind that cos(), sin(), and atan2() are incredibly slow (~8 instructions).  
 Almost everything else (even divide, taking a reciprocal square root, etc.) is 1 or maybe, at most, 2 instructions.
