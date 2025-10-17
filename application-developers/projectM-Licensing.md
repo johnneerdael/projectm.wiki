@@ -26,6 +26,8 @@ It is **not possible** to buy a commercial/closed-source license for projectM.
 
 Before you start your project, please be aware that [due to issues with Apple's Store Terms of Service regarding the GPL](https://www.fsf.org/blogs/licensing/more-about-the-app-store-gpl-enforcement), you _cannot publish applications containing (L)GPL code_ via their store, which includes projectM. Thus, if you plan on integrating projectM into an app for iOS/tvOS, you can only release it for sideloading, which Apple currently only allows for EU users.
 
+The same restrictions apply for the macOS Store. You can still publish your app as a standalone installer (DMG/PKG) as long as you adhere to all LGPL terms (see details below).
+
 ## Application license
 
 This is the license under which you release your _own_ code/application that is _using_ projectM.
