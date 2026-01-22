@@ -25,7 +25,6 @@ you can find documentation for those applications in their respective repository
 
 - [SDL-based standalone and Steam applications](https://github.com/projectM-visualizer/frontend-sdl2/wiki)
 - [Qt-based standalone UI](https://github.com/projectM-visualizer/frontend-qt/wiki)
-- [EyeTune (Windows Store)](https://github.com/projectM-visualizer/frontend-uwp/wiki)
 - [Apple Music.app plug-in](https://github.com/projectM-visualizer/frontend-music-plug-in/wiki)
 
 If you're unsure whether your application is actually affiliated with us, please check
