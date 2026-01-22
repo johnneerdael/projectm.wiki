@@ -21,9 +21,6 @@ pages:
 - [Standalone Qt Application](https://github.com/projectM-visualizer/projectm/releases)  
   An alternative user interface built with Qt that has a preset playlist manager, preset rating support and a
   configuration dialog. Currently only works on Linux using PulseAudio for retrieving audio data.
-- [EyeTune](https://www.microsoft.com/store/apps/9NDCVH0VCWJN) - For Xbox, Windows tablets and mobile devices, also
-  works on desktops. Due to UWP limitations, this app doesn't allow to add/change presets and only supports microphone
-  audio recording.
 - [Music.app Plugin](https://github.com/projectM-visualizer/projectm/releases/)  
   A visualization plug-in for the macOS Music app.
 
