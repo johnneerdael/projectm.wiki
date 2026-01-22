@@ -61,7 +61,7 @@ Milkdrop presets use HLSL shader syntax for both composite and warp shaders. pro
 cross-platform library, currently uses OpenGL (or OpenGL ES) for rendering and thus needs to convert HLSL language into
 GLSL.
 
-projectM uses [Unknownworld's hlslparser](https://github.com/unknownworlds/hlslparser) with a few fixes or this task.
+projectM uses [Unknown World's hlslparser](https://github.com/unknownworlds/hlslparser) (from their game Natural Selection 2) with a few fixes or this task.
 While most of the shaders in presets can be translated correctly, there are still some known issues. Some could be fixed
 in the transpiler, but HLSL has some unique features which are not supported by GLSL and cannot be translated without
 manually rewriting the preset shader code.
@@ -138,28 +138,6 @@ are only a few presets using it, so it's very rare to encounter this specific is
 While the above issues will naturally affect the preset rendering and visual quality, there are other issues in
 emulating Milkdrop's waveform and shape rendering code not related to shaders or equation parsing.
 
-### Random texture selection does not work
-
-Currently, random texture selection (e.g. by using `sampler_rand00` in shaders) does not work and will fail to load any
-texture, resulting in the preset being mostly black.
-
-#### Related issues
-
-- [#726 Implement random texture selection](https://github.com/projectM-visualizer/projectm/issues/726)
-
-### Old-style (Milkdrop 1.4) presets render upside down
-
-Due to the issue that texture/screen coordinates work differently in DirectX and OpenGL, all drawing has to be done
-upside down and is then flipped when applying the warp shader. As classic presets use different effects, the image is
-not flipped properly and thus ends up flipped on the Y axis when displayed.
-
-Some effects also don't line up properly, e.g. custom waves and shapes, so it's not just the final image flip that is
-broken.
-
-#### Related issues
-
-- [#725 Milkdrop 1.4 presets or only some effects render upside down](https://github.com/projectM-visualizer/projectm/issues/725)
-
 ### Presets are too dark in higher resolutions
 
 Some presets will render quite dimly in higher resolutions like 4K and above. This is not exactly a difference to
@@ -180,24 +158,6 @@ bright sport at corners, while anything rendered as dots was always 1px in size,
 #### Related issues
 
 - [#682 Improve line rendering on higher resolutions](https://github.com/projectM-visualizer/projectm/issues/682)
-
-## Audio analyzer differences
-
-The (FFT) spectrum analyzer used in projectM creates a very different range of values as Milkdrop does. Specifically,
-all values have very high peak numbers, resulting in similarly high values in the bass/mid/treb (and their "att"
-versions) expression variables. The same is true for waveforms using spectrum data, e.g. custom waves or the default
-waveform with mode 8.
-
-Some presets, for
-example ["shifter - robotopia.milk"](https://github.com/projectM-visualizer/presets-milkdrop-original/blob/e03b83e3338d8f1ed6cbcf908c719f249ef24288/Milkdrop-Original/shifter%20-%20robotopia.milk
-), make use of the mentioned values under the assumption they stay in the documented 0.7 to 1.3 range. With the values
-being way too high and almost never falling below 1, the robotopia preset for example renders a very small shape in the
-center of the screen. In other affected presets, where these values are used for different calculations, it may result
-in superfast movement, much more scaling of waves and shapes on beats as intended and all kinds of other glitches.
-
-#### Related issues
-
-- [#708 Beat detection values (bass, mid, treb + _att variants) are too high.](https://github.com/projectM-visualizer/projectm/issues/708)
 
 ## User Sprites
 
