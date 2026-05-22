@@ -50,5 +50,9 @@ involved in projectM core development and some of these apps might even be close
 - [VCV Rack](https://vcvrack.com/)  
   The open-source Eurorack modular synthesizer simulator for Windows/Mac/Linux. ProjectM comes in two flavours LFMEmbedded and LFMFull that can be added 
   to your account from here (https://library.vcvrack.com/?query=&brand=RPJ&tag=&license=) 
+- [Eyedrop Music Visualizer](https://play.google.com/store/apps/details?id=net.protyposis.android.eyedrop) (Android)  
+  Android music visualizer powered by projectM 4 and optimized for phones, tablets, and TVs. 
+  Supports playback and microphone input visualization. 
+  Integrates media controls and now-playing information from most modern media players. Free and ad-free.
 
 If you know of any other application using projectM that's missing in the list, feel free to add it.
