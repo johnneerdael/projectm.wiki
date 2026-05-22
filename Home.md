@@ -57,6 +57,7 @@ legally use and distribute projectM with your application.
 - [projectM API reference](API-Reference)
 - [Build troubleshooting](Build-Troubleshooting)
 - [Licensing obligations](projectM-Licensing)
+- [Prebuilt Packages](Prebuilt-Packages)
 
 ## Contributing to projectM
 
