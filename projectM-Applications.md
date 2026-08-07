@@ -42,6 +42,8 @@ involved in projectM core development and some of these apps might even be close
   platforms though).
 - [Kodi](https://kodi.tv/)  
   On most platforms, Kodi comes with a projectM plug-in in the official add-on repository.
+- [UltraStar Deluxe](https://usdx.eu/)  
+  A free and open source karaoke game for PC, similar to SingStar.
 - [Silverjuke](https://www.silverjuke.net/)  
   An open-source jukebox application that uses projectM for added visual appeal, but hasn't seen much activity in the
   last years.
