@@ -42,11 +42,11 @@ involved in projectM core development and some of these apps might even be close
 - [ProjectM TV](https://github.com/johnneerdael/projectm-tv) (Android TV / Google TV)  
   Free and open-source (LGPL 2.1) visualizer for Android TV, installed as an APK (no Play Store) and updated through
   GitHub releases. It visualizes the music another app plays on the TV and ships with a curated pack of 9,606 presets
-  from the *Cream of the Crop* collection. Built on projectM 4.1.7 with TV-specific work: audio detection that also works
+  from the *Cream of the Crop* collection. Based on projectM 4.1.7 including
+  [unreleased merged fixes](https://github.com/projectM-visualizer/projectm/pull/1031), plus TV-specific work: audio detection that also works
   on NVIDIA SHIELD Dolby output, preset shaders compiled in the background to avoid freezes at preset switches,
   adaptive resolution to hold the frame rate, track title and artist from the playing app, and no network access unless
-  optional auto-update is enabled. Includes a fix for projectM's shader translator
-  ([#1031](https://github.com/projectM-visualizer/projectm/pull/1031)). Validated on NVIDIA SHIELD TV; other devices
+  optional auto-update is enabled. Validated on NVIDIA SHIELD TV; other devices
   are untested. Issues go to the [ProjectM TV repository](https://github.com/johnneerdael/projectm-tv/issues).
 - [VLC Media Player](https://www.videolan.org/vlc/)  
   Open-source media player for many formats and devices. Uses projectM as a visualization plug-in (not included on all
