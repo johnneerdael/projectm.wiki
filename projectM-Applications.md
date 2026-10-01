@@ -34,9 +34,20 @@ involved in projectM core development and some of these apps might even be close
   Homebrew package for macOS. Contains the standalone version above. Also comes with the development files.
 - [Android Standalone App](https://play.google.com/store/apps/details?id=com.psperl.prjM)  
   Available in the Google Play Store, this app can visualize audio played on most modern Android devices. It is
-  available as an ad-supported free version, an ad-free paid versions and there is a
-  special [Android TV app](https://play.google.com/store/apps/details?id=com.psperl.projectMTV) as well. The apps are
-  being developed and published by one of the original projectM authors, Peter Sperl.
+  available as an ad-supported free version and an ad-free paid version. The apps are being developed and published by
+  one of the original projectM authors, Peter Sperl.
+- [Android TV / Google TV App](https://play.google.com/store/apps/details?id=com.psperl.projectMTV) (paid)  
+  A special Android TV version of the app above, available in the Google Play Store. Developed and published by Peter
+  Sperl.
+- [ProjectM TV](https://github.com/johnneerdael/projectm-tv) (Android TV / Google TV)  
+  Free and open-source (LGPL 2.1) visualizer for Android TV, installed as an APK (no Play Store) and updated through
+  GitHub releases. It visualizes the music another app plays on the TV and ships with a curated pack of 9,606 presets
+  from the *Cream of the Crop* collection. Built on projectM 4.1.7 with TV-specific work: audio detection that also works
+  on NVIDIA SHIELD Dolby output, preset shaders compiled in the background to avoid freezes at preset switches,
+  adaptive resolution to hold the frame rate, track title and artist from the playing app, and no network access unless
+  optional auto-update is enabled. Includes a fix for projectM's shader translator
+  ([#1031](https://github.com/projectM-visualizer/projectm/pull/1031)). Validated on NVIDIA SHIELD TV; other devices
+  are untested. Issues go to the [ProjectM TV repository](https://github.com/johnneerdael/projectm-tv/issues).
 - [VLC Media Player](https://www.videolan.org/vlc/)  
   Open-source media player for many formats and devices. Uses projectM as a visualization plug-in (not included on all
   platforms though).
