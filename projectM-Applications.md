@@ -46,8 +46,7 @@ involved in projectM core development and some of these apps might even be close
   [unreleased merged fixes](https://github.com/projectM-visualizer/projectm/pull/1031), plus TV-specific work: audio detection that also works
   on NVIDIA SHIELD Dolby output, preset shaders compiled in the background to avoid freezes at preset switches,
   adaptive resolution to hold the frame rate, track title and artist from the playing app, and no network access unless
-  optional auto-update is enabled. Validated on NVIDIA SHIELD TV; other devices
-  are untested. Issues go to the [ProjectM TV repository](https://github.com/johnneerdael/projectm-tv/issues).
+  optional auto-update is enabled. 2 GB of RAM or more is recommended.
 - [VLC Media Player](https://www.videolan.org/vlc/)  
   Open-source media player for many formats and devices. Uses projectM as a visualization plug-in (not included on all
   platforms though).
